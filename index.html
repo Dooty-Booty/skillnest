@@ -339,6 +339,20 @@ main{max-width:1240px!important}
 body[data-s=crime]{--pri:#495057}
 
 .lmenu .li{padding:12px 14px;margin:8px 0;border:1px solid #e3e6ee;border-radius:10px;cursor:pointer;background:#fff}.lmenu .li:hover{background:#f2f5ff;border-color:#4f6df5}.lmenu small{color:#868e96}
+/* scratchpad */
+.sp{display:none;position:fixed;right:0;top:0;bottom:0;width:400px;background:#fff;border-left:1px solid var(--line,#e3e6ee);z-index:45;flex-direction:column;padding:12px;gap:8px;box-shadow:-6px 0 24px rgba(30,40,90,.08)}
+.sp.on{display:flex}body.sp-on{padding-right:410px}
+.sp-head{display:flex;align-items:center;gap:8px;font-size:16px}.sp-sp{flex:1}.sp-x{border:0;background:#f1f3f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:14px}
+.sp-tools{display:flex;gap:6px}.sp-tools button,.sp-tabs button{border:1px solid #dfe3ee;background:#fff;border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer;flex:1}.sp-tabs button{font-size:13px;font-weight:700}
+.sp-tools button.sel,.sp-tabs button.sel,.spb.sel{background:#e8edff;border-color:#4f6df5}
+.sp-row{display:flex;align-items:center;gap:10px}.sp-cols{display:flex;gap:6px}.sp-cols i{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5e6}.sp-cols i.sel{box-shadow:0 0 0 3px #4f6df5}.sp-row input{flex:1}
+.sp-tabs{display:flex;gap:6px}
+.sp-pal{display:flex;flex-wrap:wrap;gap:5px;max-height:118px;overflow-y:auto;padding:2px}
+.spb{min-width:36px;height:36px;border:1px solid #dfe3ee;background:#fff;border-radius:9px;font-size:16px;font-weight:700;cursor:pointer;padding:0 6px;color:#1e2a5a}.spb.shp{width:50px;height:50px;padding:2px}.spb canvas{width:44px;height:44px}
+.sp-wrap{flex:1;min-height:180px;border:1px solid #dfe3ee;border-radius:12px;overflow:hidden;background:#fff}.sp-wrap canvas{display:block}
+.sp-foot{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6280}
+.spbtn.act{background:#e8edff;border-color:#4f6df5}
+@media(max-width:900px){.sp{left:0;right:0;top:auto;width:auto;height:58vh;border-left:0;border-top:1px solid #dfe3ee}body.sp-on{padding-right:0;padding-bottom:58vh}}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -5485,6 +5499,79 @@ Seed is to plant as egg is to…|bird|nest|fish|tree
 Mouth is to talk as hand is to…|write|hear|smell|taste
 Sad is to cry as happy is to…|smile|frown|sleep|walk
 Wheel is to car as wing is to…|plane|boat|train|bike`);
+
+/* ===== SCRATCHPAD: a drawing side panel on every practice screen, with ready-made numbers and shapes ===== */
+const SP={open:false,tool:'pen',stamp:null,color:'#1e2a5a',size:4,grid:true,auto:true,objs:[],redo:[],cur:null,drag:null,tab:'num',w:0,h:0};
+const SP_COLORS=['#1e2a5a','#e03131','#1c7ed6','#2f9e44','#f08c00','#7950f2'];
+const SP_NUM=['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','.','/','(',')','%','<','>','x','y','?','°','π','√'];
+const SP_SHAPES=[['sq','Square'],['rc','Rectangle'],['tr','Triangle'],['rt','Right triangle'],['ci','Circle'],['hx','Hexagon'],['cu','Box (cube)'],['ar','Arrow'],['tf','Ten frame'],['nl','Number line 0-10'],['rod','Tens rod'],['flat','Hundreds flat'],['one','Ones block']];
+function spHTML(){return `<div class="sp-head"><b>✏️ Scratchpad</b><span class="sp-sp"></span><button class="sp-x" onclick="spToggle()" title="Close">✕</button></div>
+<div class="sp-tools"><button data-t="pen" onclick="spTool('pen')" title="Pen">✏️</button><button data-t="erase" onclick="spTool('erase')" title="Eraser (click or drag over things)">🧽</button><button data-t="move" onclick="spTool('move')" title="Move things">✋</button><button onclick="spUndo()" title="Undo">↶</button><button onclick="spRedo()" title="Redo">↷</button><button onclick="spClear()" title="Clear everything">🗑</button></div>
+<div class="sp-row"><span class="sp-cols">${SP_COLORS.map(c=>`<i data-c="${c}" style="background:${c}" onclick="spColor('${c}')"></i>`).join('')}</span><input type="range" min="1" max="10" value="${SP.size}" oninput="SP.size=+this.value" title="Size"></div>
+<div class="sp-tabs"><button data-tab="num" onclick="spTab('num')">Numbers</button><button data-tab="shp" onclick="spTab('shp')">Shapes</button></div>
+<div class="sp-pal" id="sp-pal"></div>
+<div class="sp-wrap"><canvas id="sp-cv"></canvas></div>
+<div class="sp-foot"><label><input type="checkbox" ${SP.grid?'checked':''} onchange="SP.grid=this.checked;spDraw()"> Grid paper</label><label><input type="checkbox" ${SP.auto?'checked':''} onchange="SP.auto=this.checked"> Clear for each new question</label></div>`}
+function spEnsure(){let p=document.getElementById('sp');if(!p){p=document.createElement('div');p.id='sp';p.className='sp';p.innerHTML=spHTML();document.body.appendChild(p);spBind();spTab(SP.tab);spTool(SP.tool);spColor(SP.color)}return p}
+function spToggle(){SP.open=!SP.open;spShow()}
+function spShow(){const on=SP.open&&!!cur&&!!document.querySelector('.prac-top');const p=spEnsure();p.classList.toggle('on',on);document.body.classList.toggle('sp-on',on);const b=document.getElementById('spbtn');if(b)b.classList.toggle('act',SP.open);if(on)setTimeout(spResize,30)}
+function spHide(){const p=document.getElementById('sp');if(p)p.classList.remove('on');document.body.classList.remove('sp-on')}
+function spTool(t){SP.tool=t;SP.stamp=null;spMark()}
+function spColor(c){SP.color=c;document.querySelectorAll('#sp .sp-cols i').forEach(i=>i.classList.toggle('sel',i.dataset.c===c))}
+function spTab(t){SP.tab=t;const pal=document.getElementById('sp-pal');if(!pal)return;
+  pal.innerHTML=t==='num'?SP_NUM.map(n=>`<button class="spb" data-k="t:${n}" onclick="spPick('t:${n}')">${n}</button>`).join(''):SP_SHAPES.map(([k,n])=>`<button class="spb shp" data-k="${k}" onclick="spPick('${k}')" title="${n}"><canvas width="44" height="44" data-k="${k}"></canvas></button>`).join('');
+  document.querySelectorAll('#sp .sp-tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===t));
+  pal.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d');spDrawObj(g,{k:c.dataset.k,x:22,y:22,s:c.dataset.k==='nl'?22:c.dataset.k==='flat'?34:c.dataset.k==='rod'?34:c.dataset.k==='tf'?30:26,c:'#4f6df5'},true)});spMark()}
+function spPick(k){SP.stamp=k;SP.tool='stamp';spMark()}
+function spMark(){document.querySelectorAll('#sp .sp-tools button[data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===SP.tool));document.querySelectorAll('#sp .spb').forEach(b=>b.classList.toggle('sel',SP.tool==='stamp'&&b.dataset.k===SP.stamp));const cv=document.getElementById('sp-cv');if(cv)cv.style.cursor=SP.tool==='move'?'grab':SP.tool==='erase'?'cell':SP.tool==='stamp'?'copy':'crosshair'}
+function spStampSize(){return 18+SP.size*9}
+/* ---- drawing ---- */
+function spPath(g,k,s){const c=s*.12;switch(k){
+  case 'sq':g.rect(-s/2,-s/2,s,s);break;case 'rc':g.rect(-s*.8,-s/2,s*1.6,s);break;
+  case 'tr':g.moveTo(0,-s*.55);g.lineTo(s*.62,s*.45);g.lineTo(-s*.62,s*.45);g.closePath();break;
+  case 'rt':g.moveTo(-s/2,-s/2);g.lineTo(-s/2,s/2);g.lineTo(s/2,s/2);g.closePath();break;
+  case 'ci':g.arc(0,0,s/2,0,7);break;
+  case 'hx':for(let i=0;i<6;i++){const a=Math.PI/3*i;const x=Math.cos(a)*s/2,y=Math.sin(a)*s/2;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();break;
+  case 'one':g.rect(-c/2*1.4,-c/2*1.4,c*1.4,c*1.4);break;
+  case 'rod':g.rect(-c/2,-5*c,c,10*c);for(let i=1;i<10;i++){g.moveTo(-c/2,-5*c+i*c);g.lineTo(c/2,-5*c+i*c)}break;
+  case 'flat':{const w=10*c*.8;g.rect(-w/2,-w/2,w,w);const u=w/10;for(let i=1;i<10;i++){g.moveTo(-w/2+i*u,-w/2);g.lineTo(-w/2+i*u,w/2);g.moveTo(-w/2,-w/2+i*u);g.lineTo(w/2,-w/2+i*u)}break}
+  case 'tf':{const u=s*.34;g.rect(-2.5*u,-u,5*u,2*u);for(let i=1;i<5;i++){g.moveTo(-2.5*u+i*u,-u);g.lineTo(-2.5*u+i*u,u)}g.moveTo(-2.5*u,0);g.lineTo(2.5*u,0);break}
+  case 'ar':g.moveTo(-s*.7,0);g.lineTo(s*.7,0);g.moveTo(s*.7,0);g.lineTo(s*.4,-s*.22);g.moveTo(s*.7,0);g.lineTo(s*.4,s*.22);break;
+  case 'nl':{const w=s*2.4;g.moveTo(-w/2,0);g.lineTo(w/2,0);for(let i=0;i<=10;i++){const x=-w/2+w*i/10;g.moveTo(x,-s*.12);g.lineTo(x,s*.12)}break}}}
+function spDrawObj(g,o,pal){g.save();g.translate(o.x,o.y);g.lineWidth=pal?1.6:3;g.lineJoin='round';g.lineCap='round';g.strokeStyle=o.c;g.fillStyle=o.c;const k=o.k,s=o.s;
+  if(k.startsWith('t:')){g.font=`700 ${s*1.1}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(k.slice(2),0,0)}
+  else if(k==='cu'){const f=s*.62,d=s*.3;const x0=-f/2-d/2,y0=-f/2+d/2;g.globalAlpha=.16;g.fillRect(x0,y0,f,f);g.globalAlpha=.3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+d,y0-d);g.lineTo(x0+d+f,y0-d);g.lineTo(x0+f,y0);g.closePath();g.fill();g.beginPath();g.moveTo(x0+f,y0);g.lineTo(x0+f+d,y0-d);g.lineTo(x0+f+d,y0+f-d);g.lineTo(x0+f,y0+f);g.closePath();g.fill();g.globalAlpha=1;g.strokeRect(x0,y0,f,f);g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+d,y0-d);g.lineTo(x0+d+f,y0-d);g.lineTo(x0+f,y0);g.moveTo(x0+f,y0+f);g.lineTo(x0+f+d,y0+f-d);g.lineTo(x0+f+d,y0-d);g.stroke()}
+  else{g.beginPath();spPath(g,k,s);if(!['ar','nl','tf','rod','flat','one'].includes(k)){g.globalAlpha=.16;g.fill();g.globalAlpha=1}else if(['one','rod','flat'].includes(k)){g.globalAlpha=.25;g.fill();g.globalAlpha=1}g.stroke();
+    if(k==='nl'&&!pal){const w=s*2.4;g.font=`600 ${s*.28}px system-ui`;g.textAlign='center';g.textBaseline='top';for(let i=0;i<=10;i++)g.fillText(i,-w/2+w*i/10,s*.2)}}
+  g.restore()}
+function spBox(o){const s=o.s,k=o.k;if(k.startsWith('t:'))return [s*.7,s*1.1];const c=s*.12;switch(k){case 'rc':return [s*1.6,s];case 'rod':return [c*1.4,10*c];case 'flat':return [8*c*1.25,8*c*1.25];case 'one':return [c*1.8,c*1.8];case 'tf':return [s*1.7,s*.7];case 'nl':return [s*2.4,s*.6];case 'ar':return [s*1.4,s*.5];case 'cu':return [s*.95,s*.95];default:return [s,s]}}
+function spDraw(){const cv=document.getElementById('sp-cv');if(!cv)return;const g=cv.getContext('2d'),dpr=window.devicePixelRatio||1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,SP.w,SP.h);
+  if(SP.grid){g.strokeStyle='#e6e9f2';g.lineWidth=1;g.beginPath();for(let x=0;x<=SP.w;x+=24){g.moveTo(x+.5,0);g.lineTo(x+.5,SP.h)}for(let y=0;y<=SP.h;y+=24){g.moveTo(0,y+.5);g.lineTo(SP.w,y+.5)}g.stroke()}
+  const all=SP.cur?SP.objs.concat([SP.cur]):SP.objs;for(const o of all){if(o.t==='s'){if(o.p.length<1)continue;g.strokeStyle=o.c;g.lineWidth=o.w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(o.p[0][0],o.p[0][1]);if(o.p.length===1)g.lineTo(o.p[0][0]+.1,o.p[0][1]);for(const q of o.p)g.lineTo(q[0],q[1]);g.stroke()}else spDrawObj(g,o)}}
+function spResize(){const cv=document.getElementById('sp-cv');if(!cv)return;const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1;SP.w=r.width;SP.h=r.height;cv.width=r.width*dpr;cv.height=r.height*dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px';spDraw()}
+function spPos(e){const r=document.getElementById('sp-cv').getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function spHit(x,y){for(let i=SP.objs.length-1;i>=0;i--){const o=SP.objs[i];if(o.t==='s'){for(const q of o.p)if(Math.hypot(q[0]-x,q[1]-y)<o.w/2+8)return i}else{const [w,h]=spBox(o);if(Math.abs(x-o.x)<=w/2+4&&Math.abs(y-o.y)<=h/2+4)return i}}return -1}
+function spBind(){const cv=document.getElementById('sp-cv');cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=spPos(e);
+    if(SP.tool==='pen'){SP.cur={t:'s',c:SP.color,w:SP.size*1.2+1,p:[[x,y]]}}
+    else if(SP.tool==='stamp'&&SP.stamp){SP.objs.push({k:SP.stamp,x,y,s:spStampSize(),c:SP.color});SP.redo=[];spDraw()}
+    else if(SP.tool==='erase'){SP.erasing=true;const i=spHit(x,y);if(i>=0){SP.objs.splice(i,1);spDraw()}}
+    else if(SP.tool==='move'){const i=spHit(x,y);if(i>=0){SP.drag={i,x,y};cv.style.cursor='grabbing'}}});
+  cv.addEventListener('pointermove',e=>{const [x,y]=spPos(e);
+    if(SP.cur){SP.cur.p.push([x,y]);spDraw()}
+    else if(SP.erasing){const i=spHit(x,y);if(i>=0){SP.objs.splice(i,1);spDraw()}}
+    else if(SP.drag){const o=SP.objs[SP.drag.i],dx=x-SP.drag.x,dy=y-SP.drag.y;if(o.t==='s')o.p=o.p.map(q=>[q[0]+dx,q[1]+dy]);else{o.x+=dx;o.y+=dy}SP.drag.x=x;SP.drag.y=y;spDraw()}});
+  const up=()=>{if(SP.cur){SP.objs.push(SP.cur);SP.cur=null;SP.redo=[];spDraw()}SP.erasing=false;if(SP.drag){SP.drag=null;spMark()}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  window.addEventListener('resize',()=>{if(SP.open)spResize()})}
+function spUndo(){if(SP.objs.length){SP.redo.push(SP.objs.pop());spDraw()}}
+function spRedo(){if(SP.redo.length){SP.objs.push(SP.redo.pop());spDraw()}}
+function spClear(){SP.objs=[];SP.redo=[];spDraw()}
+/* ---- hook into the practice screen ---- */
+const _spRender=render;render=function(){_spRender.apply(this,arguments);const t=document.querySelector('.prac-top');if(t&&!document.getElementById('spbtn')){const b=document.createElement('button');b.id='spbtn';b.className='btn g spbtn'+(SP.open?' act':'');b.style.margin='0';b.textContent='✏️ Scratchpad';b.onclick=spToggle;t.appendChild(b)}spShow()};
+const _spNext=next;next=function(){if(SP.auto)SP.objs=[],SP.redo=[];_spNext.apply(this,arguments);if(SP.auto)spDraw()};
+const _spHome=home;home=function(){spHide();return _spHome.apply(this,arguments)};
+if(typeof MutationObserver!=="undefined")new MutationObserver(()=>spShow()).observe(app,{childList:true});
 
 home();
 </script>
