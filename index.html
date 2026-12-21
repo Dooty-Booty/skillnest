@@ -325,6 +325,16 @@ h2{font-weight:700;font-size:20px}
 
 body[data-s=adv]{--pri:#5f3dc4}body[data-s=satm]{--pri:#1864ab}body[data-s=satr]{--pri:#862e9c}body[data-s=phy]{--pri:#e8590c}body[data-s=hbio]{--pri:#c92a2a}body[data-s=een]{--pri:#f08c00}body[data-s=apus]{--pri:#364fc7}
 .tabs{overflow-x:auto}
+
+main{max-width:1240px!important}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
+.snav{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.sitem{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}
+.sitem:hover{background:#eef0f6;color:var(--ink)}
+.sitem.on{background:#fff;color:var(--pri);box-shadow:0 0 0 1px var(--line)}
+.si{width:22px;text-align:center;flex:none}
+.mainc{min-width:0}.mainc .dash{margin-top:0}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.snav{flex-direction:row;position:static;overflow-x:auto;max-height:none}.sitem{white-space:nowrap}}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -2841,7 +2851,8 @@ function hstat(){const e=document.getElementById('hgrade');if(e)e.textContent=st
   const s=document.getElementById('hstreak');if(s)s.textContent=`🔥 ${dayStreak()}`;const b=document.getElementById('sfxbtn');if(b)b.textContent=SFX.on?'🔊':'🔇'}
 function setGoal(){const v=parseInt(prompt('Daily goal: how many questions each day?',store.goal||20),10);if(v>=3&&v<=500){store.goal=v;save();home()}}
 const subjIcon=k=>{const s=subjOf(k);return s?s.icon:'⭐'};
-function tabsRow(){return `<div class="tabs">`+SUBJECTS.map(s=>`<div class="tab ${s.id===curTab?'on':''}" data-s="${s.id}" onclick="selTab('${s.id}')"><span>${s.icon}</span><span>${s.name}</span></div>`).join('')+`</div>`}
+function tabsRow(){return ''}
+function sideNav(){return SUBJECTS.map(s=>`<div class="sitem ${s.id===curTab?'on':''}" onclick="selTab('${s.id}')"><span class="si">${s.icon}</span><span>${s.name}</span></div>`).join('')}
 function skillCard(k){const sc=store.scores[k.id]||0;const done=sc>=100;
   return `<div class="skill2" title="${esc(k.desc||'')}" onclick="start('${k.id}')"><div class="sk-top"><span class="sk-ic">${subjIcon(k)}</span><b>${k.name}</b></div><div class="bar thin"><i style="width:${sc}%;background:${scoreColor(sc)}"></i></div><div class="sk-bot"><span>${done?`★ Mastered · <a href="#" class="lnk" onclick="event.stopPropagation();restartSkill('${k.id}');return false">↻</a>`:sc+' / 100'}</span><span class="lbtn" onclick="event.stopPropagation();playVideo('lesson:${k.id}')">🎬 Lesson</span></div>${medalTag(k)}</div>`}
 function browseHTMLBase(){const gi=gIdx(),subj=SUBJECTS.find(s=>s.id===curTab);
@@ -2855,7 +2866,7 @@ function home(){stopTimer();cur=null;hstat();document.body.dataset.s=curTab;cons
   <div class="dstat"><b>🔥 ${dayStreak()}</b><span>day streak</span></div><div class="dstat"><b>🥇 ${totalMedals()}</b><span>gold medals</span></div><div class="dstat"><b>⭐ Lv ${L.lvl}</b><span>${L.next} XP to next</span></div></div>`;
   {const nDue=dueItems().length,nWeak=weakSkills().length;if(nDue||nWeak)h+=`<div class="revrow"><span><b>Review</b> · ${nDue} due${nWeak?`, ${nWeak} weak skill${nWeak>1?'s':''}`:''}</span><button class="btn g" style="margin:0" onclick="startReview()">Start review</button></div>`}
   h+=`<div class="searchbar"><span>🔎</span><input id="srch" placeholder="Search any skill… percent, fractions, planets, Japanese" value="${esc(srchQ)}" oninput="doSearch(this.value)" autocomplete="off"></div><div id="results"></div><div id="browse">${browseHTML()}</div>`;
-  app.innerHTML=h;if(srchQ)doSearch(srchQ)}
+  app.innerHTML=`<div class="layout"><nav class="snav">${sideNav()}</nav><div class="mainc">${h}</div></div>`;if(srchQ)doSearch(srchQ)}
 /* ---- practice screen ---- */
 const MSG={ok:['Nice!','Yes!','Perfect!','You got it!','Great job!','Boom!','Awesome!'],bad:['Almost!','Try the hint!','Shake it off!','Next one!'],start:["Let's go!",'You can do this!','Ready?']};
 function render(){
