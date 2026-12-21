@@ -319,6 +319,9 @@ input.ans{border:1px solid var(--line)!important;border-radius:10px!important;fo
 .tile b{color:var(--ink)!important}
 .chart .b{background:#dfe3ee!important}.chart .b i{background:var(--pri)!important}
 h2{font-weight:700;font-size:20px}
+
+.repline{margin-top:14px}.repbtn{background:none;border:0;color:var(--mut);font-size:12px;cursor:pointer;padding:2px 0}.repbtn:hover{color:#d9534f}
+.revrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -914,11 +917,13 @@ const inGrade=(k,gi)=>{const r=k.g||[0,10];return gi>=r[0]&&gi<=r[1]};
 /* ---------- NEW SUBJECTS: Science, Social Studies, Spanish, Logic + extra English (fact banks) ---------- */
 const SCI=[],SOC=[],SPA=[],LOG=[];
 let lastBankQ='';
+function tfQ(e){const truth=Math.random()<.5;const cand=truth?e.a:pick(e.w);const q=mc(`True or false?\n${e.q}\nAnswer given: “${cand}”`,truth?'True':'False',[truth?'False':'True'],`The correct answer is “${e.a}”.`);q.tf=true;q.how=['Think about the question first.','Then decide whether the answer given matches what you know.'];q.steps=[`Question: ${e.q}`,`The correct answer is “${e.a}”.`,truth?'The answer given is correct, so it is true.':`The answer given (“${cand}”) is wrong, so it is false.`];return q}
+
 // item format: 'question|answer|wrong1|wrong2|wrong3|firstGrade|lastGrade'
 function bankSkill(arr,id,name,desc,g,cat,items){
   const E=items.map(s=>{const p=s.split('|');return {q:p[0],a:p[1],w:p.slice(2,p.length-2),g:[+p[p.length-2],+p[p.length-1]]}});
   const sk={id,name,desc,g,cat,bank:E,gen:(d,gi)=>{const pool=sk.anyGrade?E:E.filter(e=>gi>=e.g[0]&&gi<=e.g[1]);const use=pool.length?pool:E;let e=pick(use);for(let t=0;t<5&&e.q===lastBankQ;t++)e=pick(use);lastBankQ=e.q;
-    const q=mc(e.q,e.a,e.w,`The answer is ${e.a}.`);q.how=['Read the question slowly, one word at a time.','Cross out any choices you already know are wrong.','Think back to the lesson video for this skill and pick the best answer left.'];q.steps=[`Read: ${e.q}`,`Rule out the choices that do not fit.`,`The answer is ${e.a}.`];return q}};
+    if(Math.random()<.3)return tfQ(e);const q=mc(e.q,e.a,e.w,`The answer is ${e.a}.`);q.how=['Read the question slowly, one word at a time.','Cross out any choices you already know are wrong.','Think back to the lesson video for this skill and pick the best answer left.'];q.steps=[`Read: ${e.q}`,`Rule out the choices that do not fit.`,`The answer is ${e.a}.`];return q}};
   arr.push(sk);return sk}
 /* ===== SCIENCE ===== */
 bankSkill(SCI,'sc-animals','Animals','Mammals, birds, fish, insects',[0,6],'Life science',[
@@ -2010,7 +2015,7 @@ function home(){stopTimer();cur=null;hstat();const gi=gIdx();document.body.datas
 function setGrade(g){store.grade=g;save();home()}
 
 /* ---- ElevenLabs voice (with browser voice as backup) ---- */
-const EL={key:localStorage.getItem('jxl_el_key')||'',voice:'cjVigY5qzO86Huf0OWal',model:'eleven_turbo_v2_5',chars:+localStorage.getItem('jxl_el_chars')||0,ok:true,err:''};
+const EL={key:localStorage.getItem('jxl_el_key')||'',voice:'cjVigY5qzO86Huf0OWal',model:'eleven_turbo_v2_5',chars:+localStorage.getItem('jxl_el_chars')||0,ok:true,err:'',cap:+localStorage.getItem('jxl_el_cap')||0};
 let elDB=null;const idb=()=>new Promise((res,rej)=>{if(elDB)return res(elDB);const r=indexedDB.open('jxl-tts',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{elDB=r.result;res(elDB)};r.onerror=()=>rej(r.error)});
 const idbGet=k=>idb().then(db=>new Promise(res=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})).catch(()=>null);
 const idbPut=(k,v)=>idb().then(db=>new Promise(res=>{const t=db.transaction('a','readwrite');t.objectStore('a').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})).catch(()=>{});
@@ -2018,7 +2023,7 @@ const idbClear=()=>idb().then(db=>new Promise(res=>{const t=db.transaction('a','
 const hsh=s=>{let a=5381,b=0;for(let i=0;i<s.length;i++){a=((a<<5)+a+s.charCodeAt(i))|0;b=(Math.imul(b,31)+s.charCodeAt(i))|0}return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length};
 const ttsCache=new Map();
 function ttsBlob(text){const k=hsh(EL.voice+'|'+EL.model+'|'+text);if(ttsCache.has(k))return ttsCache.get(k);
-  const p=(async()=>{let b=await idbGet(k);if(b)return b;
+  const p=(async()=>{let b=await idbGet(k);if(b)return b;if(EL.cap&&EL.chars>=EL.cap)throw new Error('voice budget reached');
     const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EL.voice}?output_format=mp3_44100_64`,{method:'POST',headers:{'xi-api-key':EL.key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text,model_id:EL.model,voice_settings:{stability:.55,similarity_boost:.8,style:0,use_speaker_boost:true,speed:.92}})});
     if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(r.status+' '+t.slice(0,140))}
     b=await r.blob();EL.chars+=text.length;localStorage.setItem('jxl_el_chars',EL.chars);await idbPut(k,b);return b})();
@@ -2036,7 +2041,7 @@ function openSettings(){const m=document.getElementById('smodal');m.classList.ad
   <input class="nm" id="elvid" style="width:100%;margin-top:8px;font-size:15px" placeholder="…or paste any ElevenLabs voice ID here" onchange="pickVoice(this.value.trim())">
   <div style="margin-top:10px"><button class="btn g" style="margin:0" onclick="previewVoice()">▶ Hear this voice</button> <button class="btn g" onclick="clearVoiceCache()">Clear saved audio</button></div>
   <h3>🔈 Backup voice (used with no key)</h3><select class="nm" id="brvoice" style="width:100%" onchange="localStorage.setItem('jxl_br_voice',this.value)">${brOptions()}</select>
-  <p class="hint" id="elstat">${EL.key?'Key saved. ':''}Characters sent so far: ${EL.chars.toLocaleString()}. Each narrated line is saved after the first play, so replays are free. Get a key at elevenlabs.io → profile → API keys.</p><div style="text-align:right;margin-top:10px"><button class="btn" onclick="closeSettings()">Done</button></div></div>`}
+  <div style="margin:12px 0 4px"><b>Voice budget</b> <span class="hint">stop using ElevenLabs after this many characters (0 = no limit)</span></div><input class="nm" id="elcap" type="number" min="0" style="width:190px;font-size:15px" value="${EL.cap||0}" onchange="setCap(this.value)"><p class="hint" id="elstat">${EL.key?'Key saved. ':''}Characters sent so far: ${EL.chars.toLocaleString()}. Each narrated line is saved after the first play, so replays are free. Get a key at elevenlabs.io → profile → API keys.</p><div style="text-align:right;margin-top:10px"><button class="btn" onclick="closeSettings()">Done</button></div></div>`}
 async function loadVoices(){const st=document.getElementById('elstat');EL.key=document.getElementById('elkey').value.trim();localStorage.setItem('jxl_el_key',EL.key);if(!EL.key){st.textContent='Paste your key first, then load voices.';return}
   st.textContent='Loading your voices…';try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':EL.key}});if(!r.ok)throw new Error(r.status);const j=await r.json();
     EL.voices=j.voices.map(v=>({id:v.voice_id,name:v.name+(v.labels&&(v.labels.descriptive||v.labels.accent)?' – '+[v.labels.accent,v.labels.descriptive].filter(Boolean).join(', '):''),preview:v.preview_url}));EL.voices.sort((a,b)=>a.name.localeCompare(b.name));
@@ -2046,6 +2051,7 @@ async function previewVoice(){const st=document.getElementById('elstat');EL.key=
   if(!EL.key){const u=new SpeechSynthesisUtterance('Hi there! I am your SkillNest teacher. Let us learn something new together.');const vs=speechSynthesis.getVoices();const nm=localStorage.getItem('jxl_br_voice');u.voice=vs.find(v=>v.name===nm)||null;speechSynthesis.cancel();speechSynthesis.speak(u);return}
   const v=EL.voices.find(x=>x.id===EL.voice);st.textContent='Getting the voice…';try{const b=await ttsBlob('Hi there! I am your SkillNest teacher. Let us learn something new together.');EL.ok=true;st.textContent='Playing…';new Audio(URL.createObjectURL(b)).play()}catch(e){if(v&&v.preview){st.textContent='Playing the sample (could not use the key: '+e.message.slice(0,50)+')';new Audio(v.preview).play()}else{EL.ok=false;st.textContent='Could not use ElevenLabs: '+e.message}}}
 function closeSettings(){const m=document.getElementById('smodal');m.classList.remove('on');m.innerHTML=''}
+function setCap(v){EL.cap=Math.max(0,parseInt(v,10)||0);localStorage.setItem('jxl_el_cap',EL.cap)}
 function saveKey(){EL.key=document.getElementById('elkey').value.trim();EL.ok=true;localStorage.setItem('jxl_el_key',EL.key);document.getElementById('elstat').textContent=EL.key?'Key saved. Press "Test the voice" to hear it.':'Key removed. Videos will use the browser voice.'}
 async function clearVoiceCache(){await idbClear();ttsCache.clear();document.getElementById('elstat').textContent='Saved audio cleared.'}
 let vAudio=null;
@@ -2077,6 +2083,7 @@ function studyVideo(sk,gi,gl){const pool=sk.bank.filter(e=>e.g?(gi>=e.g[0]&&gi<=
   const sc=[{say:`${gl}. Let's learn about ${sk.name}. Don't worry if it is new. I will ask you a question, give you a moment to think, and then tell you the answer. Ready?`,html:()=>`<div class="vsub a-fade" style="font-weight:700">🎬 Lesson · ${gl}</div><div class="vt a-pop">${esc(sk.name)}</div><div class="vcard a-up" style="animation-delay:.3s">${esc(sk.desc||'')}</div><div class="vsub a-fade" style="animation-delay:1s">${use.length} things to learn</div>`}];
   use.forEach((e,i)=>{sc.push({say:`Number ${i+1}. ${plain(e.q)}`,wait:4500,html:()=>`<div class="vsub a-fade" style="color:#4f6df5;font-weight:700">Question ${i+1} of ${use.length}</div><div class="vcard a-up" style="font-size:clamp(16px,2.6vw,30px);font-weight:700;color:#2f46c9;max-width:88%">${esc(e.q)}</div><div class="vsub a-fade">🤔 Think about it…</div><div class="vtimer"><i style="animation-duration:6s"></i></div>`});
     sc.push({say:`The answer is: ${plain(e.a)}.`,html:()=>`<div class="vsub a-fade" style="color:#4f6df5;font-weight:700">Question ${i+1} of ${use.length}</div><div class="vcard" style="font-size:clamp(14px,2.1vw,24px);max-width:88%">${esc(e.q)}</div><div class="vcard a-pop" style="background:#e8f8f1;border-color:#1fa971;color:#0c6b47;font-size:clamp(18px,3vw,34px);font-weight:800">✓ ${esc(e.a)}</div>`})});
+  sc.push({say:'Here are all the answers once more. Take a moment to read them.',html:()=>`<div class="vt a-pop" style="font-size:clamp(20px,3.4vw,36px)">Recap</div><div style="display:flex;flex-direction:column;gap:1.2%;width:90%">${use.map((e,i)=>`<div class="vcard a-up" style="text-align:left;animation-delay:${(.3+i*.25).toFixed(2)}s;font-size:clamp(11px,1.5vw,16px);padding:.8% 2%">${esc(e.q)} <b>→ ${esc(e.a)}</b></div>`).join('')}</div>`});
   sc.push({say:`Great job! Now it is your turn. Try the practice questions. If you get stuck, press the hint button, and it will tell you how to think about it.`,html:()=>`<div style="font-size:clamp(40px,8vw,90px)" class="a-pop">🌟</div><div class="vt a-up" style="animation-delay:.3s">Now you try!</div>`});
   return {title:'Lesson: '+sk.name+' · '+gl,scenes:sc}}
 function lessonBuild(id){
@@ -2118,7 +2125,7 @@ function langSkill(lg,id,name,desc,cat,gen,extra){const k=Object.assign({id,name
 function levelBank(lg,id,name,desc,cat,items,say){
   const E=items.map(s=>{const p=s.split('|');return {q:p[0],a:p[1],w:p.slice(2,p.length-1),L:+p[p.length-1]}});
   return langSkill(lg,id,name,desc,cat,(d,gi)=>{const lo=[1,2,3][d],hi=[2,3,4][d];let pool=E.filter(e=>e.L>=lo&&e.L<=hi);if(pool.length<4)pool=E;let e=pick(pool);for(let t=0;t<5&&e.q===lastBankQ;t++)e=pick(pool);lastBankQ=e.q;
-    const q=mc(e.q,e.a,e.w,`The answer is ${e.a}.`);q.how=['Read the question slowly. Underline the key word.','Cross out choices that cannot be right.','Think about the rule or fact from the lesson video for this skill.'];q.steps=[`Read: ${e.q}`,'Rule out the choices that do not fit.',`The answer is ${e.a}.`];if(say&&/["“]/.test(e.q)){const m=/["“]([^"”]+)["”]/.exec(e.q);if(m)q.say={t:m[1],lang:say}}return q},{bank:E,levels:true})}
+    if(Math.random()<.3)return tfQ(e);const q=mc(e.q,e.a,e.w,`The answer is ${e.a}.`);q.how=['Read the question slowly. Underline the key word.','Cross out choices that cannot be right.','Think about the rule or fact from the lesson video for this skill.'];q.steps=[`Read: ${e.q}`,'Rule out the choices that do not fit.',`The answer is ${e.a}.`];if(say&&/["“]/.test(e.q)){const m=/["“]([^"”]+)["”]/.exec(e.q);if(m)q.say={t:m[1],lang:say}}return q},{bank:E,levels:true})}
 function defLang(o){const lg=Object.assign({skills:[],tier:'core'},o);LANGS.push(lg);return lg}
 const SCRIPT_LATIN='Latin';
 /* a "core track" language: 30 core words (+ romanization after "/"), reading practice, language facts */
@@ -2176,7 +2183,7 @@ function pickVoiceFor(lang,vs){const full=String(lang||'').toLowerCase().replace
   return c.find(v=>/natural|online/i.test(v.name))||c[0]||null}
 function speakBrowser(text,v,lang){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang||'en-US';u.rate=.85;window._utt=u;let d=false;const end=()=>{if(!d){d=true;res()}};u.onend=end;u.onerror=end;speechSynthesis.cancel();setTimeout(()=>{speechSynthesis.speak(u);setTimeout(end,9000)},80)}catch(e){res()}})}
 function ttsForeign(text){const key=hsh('x|'+EL.voice+'|'+text);if(ttsCache.has(key))return ttsCache.get(key);
-  const p=(async()=>{let b=await idbGet(key);if(b)return b;const mk=m=>JSON.stringify({text,model_id:m,voice_settings:m==='eleven_v3'?{stability:.5,similarity_boost:.75}:{stability:.55,similarity_boost:.8}});
+  const p=(async()=>{let b=await idbGet(key);if(b)return b;if(EL.cap&&EL.chars>=EL.cap)throw new Error('voice budget reached');const mk=m=>JSON.stringify({text,model_id:m,voice_settings:m==='eleven_v3'?{stability:.5,similarity_boost:.75}:{stability:.55,similarity_boost:.8}});
     const call=m=>fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EL.voice}?output_format=mp3_44100_64`,{method:'POST',headers:{'xi-api-key':EL.key,'Content-Type':'application/json',Accept:'audio/mpeg'},body:mk(m)});
     let r=await call('eleven_v3');if(!r.ok)r=await call('eleven_multilingual_v2');if(!r.ok)throw new Error(r.status);
     b=await r.blob();EL.chars+=text.length;localStorage.setItem('jxl_el_chars',EL.chars);await idbPut(key,b);return b})();
@@ -2511,19 +2518,20 @@ function browseHTMLBase(){const gi=gIdx(),subj=SUBJECTS.find(s=>s.id===curTab);
 function home(){stopTimer();cur=null;hstat();document.body.dataset.s=curTab;const L=lvlInfo(),goal=store.goal||20,n=todayN(),pc=Math.min(1,n/goal);const R=27,C=2*Math.PI*R;
   let h=`<div class="dash"><div class="goal" onclick="setGoal()" title="Click to change your daily goal"><svg viewBox="0 0 64 64"><circle class="g1" cx="32" cy="32" r="${R}"/><circle class="g2" cx="32" cy="32" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pc)).toFixed(1)}"/></svg><div><b>${n>=goal?'🎯 Goal complete!':'Daily goal'}</b><span>${n} / ${goal} questions today</span></div></div>
   <div class="dstat"><b>🔥 ${dayStreak()}</b><span>day streak</span></div><div class="dstat"><b>🥇 ${totalMedals()}</b><span>gold medals</span></div><div class="dstat"><b>⭐ Lv ${L.lvl}</b><span>${L.next} XP to next</span></div></div>`;
+  {const nDue=dueItems().length,nWeak=weakSkills().length;if(nDue||nWeak)h+=`<div class="revrow"><span><b>Review</b> · ${nDue} due${nWeak?`, ${nWeak} weak skill${nWeak>1?'s':''}`:''}</span><button class="btn g" style="margin:0" onclick="startReview()">Start review</button></div>`}
   h+=`<div class="searchbar"><span>🔎</span><input id="srch" placeholder="Search any skill… percent, fractions, planets, Japanese" value="${esc(srchQ)}" oninput="doSearch(this.value)" autocomplete="off"></div><div id="results"></div><div id="browse">${browseHTML()}</div>`;
   app.innerHTML=h;if(srchQ)doSearch(srchQ)}
 /* ---- practice screen ---- */
 const MSG={ok:['Nice!','Yes!','Perfect!','You got it!','Great job!','Boom!','Awesome!'],bad:['Almost!','Try the hint!','Shake it off!','Next one!'],start:["Let's go!",'You can do this!','Ready?']};
 function render(){
   const k=cur.skill,sc=store.scores[k.id]||0,q=cur.q,gl=k.lang?(k.langName||'Language'):GRADES[gIdx()][1],sub=subjOf(k);document.body.dataset.s=sub.id;
-  let h=`<div class="prac-top"><button class="ibtn2" onclick="home()" title="Back">←</button><div class="prac-title"><span>${sub.icon}</span>${k.name}<small>· ${gl}</small>${medalN(k)?` <span>${'🥇'.repeat(Math.min(3,medalN(k)))}${medalN(k)>3?'×'+medalN(k):''}</span>`:''}</div><span style="flex:1"></span><button class="btn" style="margin:0" onclick="playVideo('lesson:${k.id}')">🎬 Lesson</button></div><div class="pgrid2"><div class="qcard2" id="qcard">`;
+  let h=`<div class="prac-top"><button class="ibtn2" onclick="home()" title="Back">←</button><div class="prac-title"><span>${sub.icon}</span>${cur.rev?'Review · ':''}${k.name}<small>· ${gl}</small>${medalN(k)?` <span>${'🥇'.repeat(Math.min(3,medalN(k)))}${medalN(k)>3?'×'+medalN(k):''}</span>`:''}</div><span style="flex:1"></span><button class="btn" style="margin:0" onclick="playVideo('lesson:${k.id}')">🎬 Lesson</button></div><div class="pgrid2"><div class="qcard2" id="qcard">`;
   h+=`<div class="q">${esc(q.text).replace(/\n/g,'<br>')}</div>${q.say?'<button class="btn g hearbtn" onclick="hearIt()">🔊 Hear it</button>':''}${q.svg||''}`;
   if(q.map)h+=mapSVG(q);
   if(q.type==='mc')h+=`<div class="choices">`+q.choices.map((c,i)=>`<button class="choice" data-i="${i}" onclick="answerMC(${i})">${esc(c)}</button>`).join('')+`</div>`;
   else if(q.type==='map'){}
   else h+=`<div class="ansrow"><input class="ans" id="ans" autocomplete="off" autofocus placeholder="Type your answer"><button class="btn" onclick="answerNum()">Submit</button></div>`;
-  h+=`<div id="fb"></div></div>
+  h+=`<div id="fb"></div><div class="repline"><button class="repbtn" onclick="reportQ()">⚑ Report a problem</button></div></div>
   <div class="side2"><div class="scorecard2"><span class="streakpill ${streak>=3?'hot':''}" id="streakpill">🔥 ${streak}</span><div class="sclabel">SmartScore</div><div class="ringwrap"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rbg"/><circle id="ring" cx="60" cy="60" r="52" class="rfg" style="stroke:${scoreColor(sc)}" stroke-dasharray="${RING.toFixed(1)}" stroke-dashoffset="${(RING*(1-sc/100)).toFixed(1)}"/></svg><div class="scnum" id="sc" style="color:${scoreColor(sc)}">${sc}</div><div id="plus" class="plus"></div></div><div class="sclvl" id="sclvl" style="color:${scoreColor(sc)}">${levelTxt(sc)}</div></div>
   <div class="mascot"><span class="mface" id="mface">${store.avatar||'🦊'}</span><div class="mbubble" id="mbub">${pick(MSG.start)}</div></div>
   <div class="mini3"><div><b id="qn">${cur.qn}</b><span>Asked</span></div><div><b id="qc">${cur.qc}</b><span>Right</span></div><div><b id="tm">${fmtT(Math.floor((Date.now()-cur.t0)/1000))}</b><span>Time</span></div></div>
@@ -2541,7 +2549,7 @@ function grade(ok){
   {const ss=store.skillStats[id]||(store.skillStats[id]={a:0,c:0});ss.a++;if(ok)ss.c++;const dk=dkey(Date.now()),dd=store.days[dk]||(store.days[dk]={a:0,c:0});dd.a++;if(ok)dd.c++}
   if(ok){store.correct++;streak++;if(streak>store.bestStreak)store.bestStreak=streak;let gain=(sc<50?8:sc<80?5:3)+(streak>=5?2:0);if(cur.hintBefore)gain=Math.ceil(gain/2);sc=Math.min(100,sc+gain)}
   else{streak=0;sc=Math.max(0,sc-(sc>=80?10:6))}
-  store.scores[id]=sc;save();hstat();const delta=sc-old;
+  store.scores[id]=sc;srsTrack(ok);save();hstat();const delta=sc-old;
   {const col=scoreColor(sc);const e=document.getElementById('sc');e.textContent=sc;e.style.color=col;const r=document.getElementById('ring');r.setAttribute('stroke-dashoffset',(RING*(1-sc/100)).toFixed(1));r.style.stroke=col;const l=document.getElementById('sclvl');l.textContent=levelTxt(sc);l.style.color=col}
   document.getElementById('qn').textContent=cur.qn;document.getElementById('qc').textContent=cur.qc;
   const pl=document.getElementById('plus');pl.className='plus';void pl.offsetWidth;pl.textContent=delta>0?'+'+delta:delta<0?String(delta).replace('-','−'):'+0';pl.className='plus show '+(delta>0?'up':'down');
@@ -2558,6 +2566,45 @@ function grade(ok){
   const L1=lvlInfo().lvl;if(L1>L0)setTimeout(()=>levelUp(L1),700);
   const goal=store.goal||20;if(todayN()>=goal&&store.goalDone!==dkey(Date.now())){store.goalDone=dkey(Date.now());save();setTimeout(()=>{sfx.level();confetti();toast('🎯 Daily goal complete! Amazing work.')},900)}
   if(ok&&sc>=100&&old<100){store.medals[id]=(store.medals[id]||0)+1;save();sfx.medal();confetti();setTimeout(()=>finishRun(id),1100)}}
+
+/* ===== trust & learning: problem reports, spaced review, topic progress ===== */
+const reps=()=>store.reports||(store.reports=[]);
+const mist=()=>store.mist||(store.mist={});
+const SRS_DAYS=[1,3,7,14];
+const qKey=(sk,q)=>sk+'|'+hsh(String(q.text)+'|'+String(q.answer));
+function srsTrack(ok){try{const q=cur.q,id=cur.skill.id,M=mist(),key=qKey(id,q),now=Date.now();
+  if(!ok){if(q.type==='map'&&!q.map)return;M[key]={sk:id,g:store.grade,q:JSON.parse(JSON.stringify(q)),lv:0,due:now+864e5,n:((M[key]&&M[key].n)||0)+1,t:now}}
+  else if(M[key]){const it=M[key];it.lv++;if(it.lv>=SRS_DAYS.length)delete M[key];else it.due=now+SRS_DAYS[it.lv]*864e5}
+  const ks=Object.keys(M);if(ks.length>400){ks.sort((a,b)=>M[a].t-M[b].t).slice(0,ks.length-400).forEach(k=>delete M[k])}}catch(e){}}
+const dueItems=()=>{const now=Date.now(),g=store.grade;return Object.values(mist()).filter(it=>it.g===g&&it.due<=now&&findSkill(it.sk))};
+function weakSkills(){const st=store.skillStats,out=[];for(const s of SUBJECTS)for(const k of gSk(s)){const t=st[k.id];if(t&&t.a>=3&&t.c/t.a<.75&&(store.scores[k.id]||0)<100)out.push([k,t.c/t.a])}return out.sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+function startReview(){const due=dueItems(),weak=weakSkills(),queue=[];
+  due.forEach(it=>queue.push({sk:findSkill(it.sk),q:it.q}));let i=0;while(queue.length<8&&weak.length&&i<40){const sk=weak[i%weak.length];queue.push({sk,q:genQ(sk,1)});i++}
+  if(!queue.length){toast('Nothing to review yet. Answer some questions and I will remember the ones you miss.');return}
+  stopTimer();cur={skill:queue[0].sk,q:null,done:false,t0:Date.now(),qn:0,qc:0,rev:queue,ri:0};streak=0;revNext();
+  tmr=setInterval(()=>{const e=document.getElementById('tm');if(e&&cur)e.textContent=fmtT(Math.floor((Date.now()-cur.t0)/1000))},1000)}
+function revNext(){const it=cur.rev[cur.ri++];if(!it){toast('Review complete. Nice work.');home();return}cur.skill=it.sk;cur.q=it.q;cur.done=false;cur.hintBefore=false;render()}
+function next(){if(cur&&cur.rev){revNext();return}const sc=store.scores[cur.skill.id]||0;const d0=sc<35?0:sc<70?1:2;let q;for(let t=0;t<4;t++){q=genQ(cur.skill,d0);if(q.text!==cur.lastText)break}cur.lastText=q.text;cur.q=q;cur.done=false;cur.hintBefore=false;render()}
+/* problem reports */
+function reportQ(){if(!cur||!cur.q)return;const m=document.getElementById('smodal');m.classList.add('on');
+  m.innerHTML=`<div class="sbox"><h3 style="margin-top:0">⚑ Report a problem</h3><p class="hint">What looks wrong with this question? (wrong answer, typo, unclear wording…)</p><textarea id="repnote" style="width:100%;height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit"></textarea><div style="text-align:right;margin-top:10px"><button class="btn g" onclick="closeSettings()">Cancel</button> <button class="btn" onclick="saveReport()">Save report</button></div></div>`;setTimeout(()=>{const e=document.getElementById('repnote');if(e)e.focus()},50)}
+function saveReport(){const n=document.getElementById('repnote').value.trim(),q=cur.q,k=cur.skill;reps().push({when:new Date().toISOString(),skill:k.id,name:k.name,grade:store.grade,question:q.text,choices:q.choices||null,answer:q.answer,note:n});if(reps().length>300)reps().shift();save();closeSettings();toast('Thanks. Saved to your report list (Profile → Problem reports).')}
+const repText=()=>JSON.stringify(reps(),null,1);
+function copyReports(){const t=repText();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Report list copied.'),()=>toast('Could not copy. Use Download instead.'));else toast('Could not copy. Use Download instead.')}
+function downloadReports(){const b=new Blob([repText()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='problem-reports.json';a.click()}
+function clearReports(){if(confirm('Delete all saved problem reports?')){store.reports=[];save();profile()}}
+/* profile: topics, review, reports */
+function topicStats(){const T=new Map();for(const s of SUBJECTS)for(const k of s.skills){const c=catOf(k)+'|'+(k.lang?'Languages':s.name);
+    GRADES.concat(k.lang?[['L']]:[]).forEach((g,i)=>{const gk=g[0];if(!k.lang&&!inGrade(k,i))return;if(k.lang&&gk!=='L')return;const st=(store.ssg[gk]||{})[k.id],sc=(store.sg[gk]||{})[k.id]||0;
+      const r=T.get(c)||{c:catOf(k),s:k.lang?'Languages':s.name,a:0,ok:0,sk:0,tried:0};r.sk++;if(st&&st.a){r.a+=st.a;r.ok+=st.c;r.tried++}T.set(c,r)})}
+  return [...T.values()]}
+function topicsHTML(){const rows=topicStats().filter(r=>r.a>=3).map(r=>({...r,acc:r.ok/r.a})).sort((a,b)=>a.acc-b.acc);
+  const lab=a=>a>=.85?['Strong','#2f9e6b']:a>=.65?['OK','#c47a00']:['Needs work','#d9534f'];
+  return `<h2>Progress by topic</h2><div class="card" style="margin-top:0">${rows.length?`<table class="sub"><tr><th>Topic</th><th>Subject</th><th>Questions</th><th>Accuracy</th><th></th></tr>${rows.map(r=>{const [t,c]=lab(r.acc);return `<tr><td><b>${esc(r.c)}</b></td><td>${esc(r.s)}</td><td>${r.a}</td><td>${Math.round(r.acc*100)}%</td><td style="color:${c};font-weight:700">${t}</td></tr>`}).join('')}</table><div class="hint" style="margin-top:8px">Topics with fewer than 3 answered questions are not shown yet. Weakest first.</div>`:'<span class="hint">Answer a few questions and your strong and weak topics will show up here.</span>'}</div>`}
+function reviewHTML(){const n=Object.keys(mist()).length,due=dueItems().length;return `<h2>Review</h2><div class="card" style="margin-top:0"><div>I am remembering <b>${n}</b> question${n===1?'':'s'} you missed. <b>${due}</b> ${due===1?'is':'are'} due for review in this grade${weakSkills().length?`, and ${weakSkills().length} skill${weakSkills().length===1?'':'s'} look weak`:''}.</div><button class="btn" style="margin:10px 0 0" onclick="startReview()">Start review</button></div>`}
+function reportsHTML(){const n=reps().length;return `<h2>Problem reports (${n})</h2><div class="card" style="margin-top:0">${n?`<div class="hint" style="margin-bottom:8px">Questions you flagged. Copy or download the list and send it to whoever maintains the app.</div><button class="btn g" style="margin:0 6px 0 0" onclick="copyReports()">Copy list</button><button class="btn g" onclick="downloadReports()">Download</button><button class="btn g" style="margin-left:6px;color:#d9534f" onclick="clearReports()">Clear</button>`:'<span class="hint">Nothing flagged yet. Use "Report a problem" under any question.</span>'}</div>`}
+const _profile0=profile;
+profile=function(){_profile0();const a=document.getElementById('app');if(a&&a.insertAdjacentHTML)a.insertAdjacentHTML('beforeend',topicsHTML()+reviewHTML()+reportsHTML())};
 
 home();
 </script>
