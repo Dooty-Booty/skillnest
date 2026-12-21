@@ -1907,15 +1907,22 @@ const DIAGS={
    P('kidneys','kidneys','filter waste out of the blood and make urine',true,'L',262,118,250,on=>`<ellipse cx="124" cy="250" rx="7" ry="11" ${ST(on,'#b45f6c','#7a2e3a')}/><ellipse cx="176" cy="250" rx="7" ry="11" ${ST(on,'#b45f6c','#7a2e3a')}/>`),
    P('small','small intestine','absorb most of the nutrients from food into the blood',false,'R',290,190,290,on=>`<path d="M124 278 Q132 268 140 278 T156 278 T172 278 T184 278 Q177 292 162 292 T132 292 T122 304 T152 306 T182 306" ${LN(on,'#ffd43b',9)}/>`),
    P('large','large intestine','absorb water and form waste',false,'L',325,108,320,on=>`<path d="M110 262 H190 V332 H112 V280" ${LN(on,'#e599f7',11)}/>`)]},
- skeleton:{title:'skeleton',w:300,h:440,base:()=>'',parts:[
-   P('skull','skull','protect the brain',false,'R',40,178,40,on=>`<circle cx="150" cy="45" r="28" ${ST(on,SK,SKS)}/><path d="M132 66 Q150 92 168 66" ${ST(on,SK,SKS)}/><circle cx="141" cy="44" r="4" fill="#495057"/><circle cx="159" cy="44" r="4" fill="#495057"/>`),
-   P('ribs','rib cage','protect the heart and lungs',false,'R',130,198,130,on=>[0,1,2,3,4,5].map(i=>{const y=100+i*13;return `<path d="M146 ${y} Q92 ${y+6} 100 ${y+30}" ${LN(on,'#ced4da',4)}/><path d="M154 ${y} Q208 ${y+6} 200 ${y+30}" ${LN(on,'#ced4da',4)}/>`}).join('')),
-   P('spine','spine (backbone)','hold the body up and protect the spinal cord',false,'L',190,144,190,on=>Array.from({length:13},(_,i)=>`<rect x="144" y="${78+i*14}" width="12" height="11" rx="3" ${ST(on,SK,SKS)}/>`).join('')),
-   P('humerus','humerus (upper arm bone)','let the upper arm move at the shoulder and elbow',false,'L',140,78,140,on=>`<path d="M100 100 L78 192" ${LN(on,'#ced4da',9)}/><path d="M200 100 L222 192" ${LN(on,'#ced4da',9)}/>`),
-   P('forearm','forearm bones','turn and bend the lower arm',true,'L',235,68,235,on=>`<path d="M78 192 L62 278" ${LN(on,'#ced4da',8)}/><path d="M222 192 L238 278" ${LN(on,'#ced4da',8)}/>`),
-   P('pelvis','pelvis','support the upper body and connect it to the legs',false,'R',272,196,272,on=>`<path d="M112 256 Q150 238 188 256 L194 288 Q150 306 106 288Z" ${ST(on,SK,SKS)}/>`),
-   P('femur','femur (thigh bone)','be the longest and strongest bone in the body',false,'L',330,118,330,on=>`<path d="M128 292 L120 366" ${LN(on,'#ced4da',11)}/><path d="M172 292 L180 366" ${LN(on,'#ced4da',11)}/>`),
-   P('tibia','tibia (shin bone)','hold up the body weight of the lower leg',false,'R',400,182,400,on=>`<path d="M118 372 L114 430" ${LN(on,'#ced4da',8)}/><path d="M182 372 L186 430" ${LN(on,'#ced4da',8)}/>`)]},
+ skeleton:{title:'skeleton',w:640,h:842,max:430,base:()=>`<image href="img/skeleton_front.svg" x="102" y="0" width="436" height="842"/>`,parts:(()=>{const O=102,HI=s=>`<g transform="translate(${O},0)" fill="#ff5a1f" fill-opacity=".7" stroke="#c2410c" stroke-width="3" stroke-linecap="round">${s}</g>`,E=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r||0} ${x} ${y})"/>`,Ln=(a,b,c,d,w)=>`<path d="M${a} ${b} L${c} ${d}" fill="none" stroke="#ff5a1f" stroke-opacity=".8" stroke-width="${w}"/>`;
+ const Q=(id,name,d,pl,side,ly,px,py,shape)=>P(id,name,d,pl,side,ly,px+O,py,on=>on?HI(shape):'');
+ return [
+ Q('skull','skull','protect the brain',false,'R',40,235,75,E(203,72,42,58)),
+ Q('clav','collarbone (clavicle)','connect the shoulders to the chest bone',false,'R',120,262,155,Ln(125,153,200,162,10)+Ln(205,162,285,153,10)),
+ Q('sternum','breastbone (sternum)','join the ribs together at the front of the chest',false,'R',190,203,200,Ln(200,172,200,258,13)),
+ Q('ribs','rib cage','protect the heart and lungs',false,'R',250,262,240,E(200,235,72,62)),
+ Q('spine','spine (backbone)','hold the body up and protect the spinal cord',false,'R',320,200,330,Ln(200,265,200,388,13)),
+ Q('pelvis','pelvis','support the upper body and connect it to the legs',false,'R',385,265,360,E(200,360,78,38)),
+ Q('patella','kneecap (patella)','protect the knee joint',false,'R',575,243,590,E(172,590,13,16)+E(232,590,13,16)),
+ Q('hum','humerus (arm bone)','let the upper arm move at the shoulder and elbow',false,'L',190,122,200,Ln(125,185,78,295,13)+Ln(280,185,315,295,13)),
+ Q('fore','forearm bones','turn and bend the lower arm',true,'L',335,74,350,Ln(76,305,70,412,12)+Ln(318,305,350,405,12)),
+ Q('hand','hand bones','let us grip and use our fingers',true,'L',490,80,470,E(84,450,22,38,-10)+E(362,438,24,38,-22)),
+ Q('femur','femur (thigh bone)','be the longest and strongest bone in the body',false,'L',520,150,490,Ln(138,405,163,575,16)+Ln(268,405,235,575,16)),
+ Q('tibia','tibia (shin bone)','hold up the body weight of the lower leg',false,'L',690,180,690,Ln(172,610,190,765,12)+Ln(232,610,213,765,12)),
+ Q('foot','foot bones','balance the body and push us forward when we walk',true,'L',805,150,800,E(163,795,36,22,25)+E(240,795,36,22,-25))]})()},
  heart:{title:'heart',w:320,h:300,base:()=>`<path d="M160 272 C88 222 58 160 90 110 C114 72 160 86 160 120 C160 86 206 72 230 110 C262 160 232 222 160 272Z" fill="#fff0f0" stroke="#6b6f80" stroke-width="1.5"/>`,parts:[
    P('ra','right atrium','receive blood returning from the body',false,'L',150,95,140,on=>`<ellipse cx="116" cy="136" rx="30" ry="26" ${ST(on,'#74c0fc','#1c7ed6')}/>`),
    P('la','left atrium','receive oxygen-rich blood from the lungs',false,'R',150,235,140,on=>`<ellipse cx="204" cy="136" rx="30" ry="26" ${ST(on,'#ff8787','#c92a2a')}/>`),
@@ -1981,7 +1988,7 @@ const DIAGS={
    P('trans','transverse plane','divide the body into top and bottom parts',false,'R',230,300,184,on=>`<polygon points="70,150 280,150 330,190 120,190" fill="${on?HLF:'#8ce99a'}" fill-opacity=".5" stroke="${on?HLS:'#2f9e44'}" stroke-width="${on?3:1.5}"/>`)]}
 };
 function diagram(key,hl,mode){const D=DIAGS[key];let body=D.base?D.base():'';D.parts.forEach(p=>{body+=p.draw(p.id===hl)});let lab='';
-  D.parts.forEach(p=>{if(mode==='all'||(mode==='hl'&&p.id===hl)){const L=p.side==='L',x=L?6:D.w-6,anc=L?'start':'end';lab+=`<line x1="${p.px}" y1="${p.py}" x2="${L?x+Math.min(80,p.name.length*5.6)+6:x-Math.min(80,p.name.length*5.6)-6}" y2="${p.ly}" stroke="#495057" stroke-width="1" opacity=".7"/><text x="${x}" y="${p.ly+4}" font-size="12" font-weight="700" fill="#212529" text-anchor="${anc}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${p.name}</text>`}});
+  D.parts.forEach(p=>{if(mode==='all'||(mode==='hl'&&p.id===hl)){const L=p.side==='L',x=L?6:D.w-6,anc=L?'start':'end';lab+=`<line x1="${p.px}" y1="${p.py}" x2="${L?x+Math.min(D.w>500?190:80,p.name.length*(D.w>500?9:5.6))+6:x-Math.min(D.w>500?190:80,p.name.length*(D.w>500?9:5.6))-6}" y2="${p.ly}" stroke="#495057" stroke-width="1" opacity=".7"/><text x="${x}" y="${p.ly+4}" font-size="${D.w>500?19:12}" font-weight="700" fill="#212529" text-anchor="${anc}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${p.name}</text>`}});
   return `<svg viewBox="0 0 ${D.w} ${D.h}" style="max-width:${D.max||330}px;width:100%;height:auto;background:#fbfcfe;border-radius:12px;border:1px solid #e6e8ee" role="img">${body}${lab}</svg>`}
 /* ----- label-the-picture quiz skills ----- */
 const DQ=[['organs','hb-d-organs','Label the organs',[0,10]],['skeleton','hb-d-skeleton','Label the skeleton',[1,10]],['digest','hb-d-digest','Label the digestive system',[2,10]],['heart','hb-d-heart','Label the heart',[3,10]],['resp','hb-d-resp','Label the breathing system',[3,10]],['eye','hb-d-eye','Label the eye',[3,10]],['ear','hb-d-ear','Label the ear',[4,10]],['neuron','hb-d-neuron','Label the neuron',[6,10]],['cell','hb-d-cell','Label the cell',[6,10]],['dna','hb-d-dna','Label the DNA',[8,10]],['planes','hb-d-planes','Body planes',[8,10]]];
@@ -3191,6 +3198,2293 @@ function openLessonMenu(id){const sk=findSkill(id),m=document.getElementById('sm
   const L=LESS[id];const tours=(typeof DIAG_FOR!=='undefined'&&DIAG_FOR[id])||[];const hasFull=!!LESSONS[id]&&!sk.bank;
   m.innerHTML=`<div class="sbox"><h3 style="margin-top:0">🎬 ${esc(sk.name)}</h3><div class="hint">Pick a lesson to watch.</div><div class="lmenu">${L.map((l,i)=>`<div class="li" onclick="playCourse('${id}',${i})">▶ Lesson ${i+1}: ${esc(l.t)} <small>· ${l.pts.length} ideas</small></div>`).join('')}${tours.map(k=>`<div class="li" onclick="playTour('${k}')">🧍 Body tour: ${esc(DIAGS[k].title)} <small>· ${DIAGS[k].parts.length} parts</small></div>`).join('')}${hasFull?`<div class="li" onclick="playQuizVideo('${id}')">▶ Full lesson with 5 worked examples</div>`:`<div class="li" onclick="playQuizVideo('${id}')">▶ Study cards: questions and answers</div>`}</div><div style="text-align:right"><button class="btn g" style="margin:0" onclick="closeSettings()">Close</button></div></div>`}
 
+
+/* ===== NO-REPEAT ENGINE: a question you have already seen in a skill is never shown again until every question available has been used ===== */
+const SEEN=(()=>{try{return JSON.parse(localStorage.getItem('sn_seen')||'{}')}catch(e){return {}}})();
+const SEENSET={};let _seenT=0;
+function seenSave(){clearTimeout(_seenT);_seenT=setTimeout(()=>{try{localStorage.setItem('sn_seen',JSON.stringify(SEEN))}catch(e){for(const k in SEEN)if(SEEN[k].length>300)SEEN[k]=SEEN[k].slice(-300);try{localStorage.setItem('sn_seen',JSON.stringify(SEEN))}catch(e2){}}},400)}
+function qHash(q){let t=String(q.text).replace(/^True or false\?\n/,'').replace(/\nAnswer given:[\s\S]*$/,'');if(!q.tf)t+='|'+String(q.answer);else{const m=/“([^”]*)”/.exec(q.explain||'');t+='|'+(m?m[1]:'')};if(q.svg)t+='#'+q.svg.length+':'+String(q.svg).slice(-60).replace(/\s/g,'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function seenSet(id){return SEENSET[id]||(SEENSET[id]=new Set(SEEN[id]||[]))}
+function genQ(k,d0){const gi=gIdx();const d=effD(k,d0,gi);if(typeof NO_SEEN!=='undefined')return k.gen(d,gi);const set=seenSet(k.id);let q,h;
+  for(let t=0;t<400;t++){q=k.gen(d,gi);h=qHash(q);if(!set.has(h)){set.add(h);(SEEN[k.id]=SEEN[k.id]||[]).push(h);if(SEEN[k.id].length>3000)SEEN[k.id].shift();seenSave();return q}}
+  /* every question available has been used: start a new round */
+  SEEN[k.id]=[h];SEENSET[k.id]=new Set([h]);seenSave();if(typeof toast==='function')toast('You have seen every question in this skill, starting a fresh round!');return q}
+function resetSeen(){for(const k in SEEN)delete SEEN[k];for(const k in SEENSET)delete SEENSET[k];try{localStorage.removeItem('sn_seen')}catch(e){}}
+
+/* ===== EXTRA QUESTIONS 1: English + SAT Reading & Writing ===== */
+function X(id,g0,g1,txt){const k=findSkill(id);if(!k||!k.bank){console.log('X missing bank '+id);return}const have=new Set(k.bank.map(e=>e.q+"|"+e.a));txt.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const p=s.split('|');if(p.length<5||have.has(p[0]+"|"+p[1]))return;have.add(p[0]+"|"+p[1]);const w=p.slice(2).map(x=>x.trim()).filter(x=>x&&x!==p[1]);if(w.length<2)return;k.bank.push({q:p[0],a:p[1],w,g:[g0,g1]})})}
+X('e-endpunct',1,3,`Which mark ends a telling sentence?|period|question mark|comma|colon
+Which mark ends an asking sentence?|question mark|period|comma|apostrophe
+Which mark shows strong feeling or excitement?|exclamation mark|period|comma|hyphen
+"Where is my hat" needs which end mark?|question mark|period|exclamation mark|comma
+"The dog ran fast" needs which end mark?|period|question mark|comma|colon
+"Wow, that is huge" needs which end mark?|exclamation mark|question mark|comma|period
+"What time is lunch" ends with a…|question mark|period|dash|quotation mark
+Every sentence must end with…|an end mark|a comma|a capital letter|a number
+Which sentence is a question?|Can you help me?|I can help you.|Help me now.|You help me.
+Which sentence is a command?|Close the door.|The door is closed.|Is the door closed?|The door was heavy.
+Which sentence should end with an exclamation mark?|Look out, a car is coming|I like apples|Is it raining|We went home
+A statement that tells something ends with a…|period|question mark|comma|colon`);
+X('e-compound',1,4,`Sun + flower makes the compound word…|sunflower|sunshine|flowersun|sunflow
+Rain + coat makes…|raincoat|coatrain|rainy|coatsrain
+Foot + ball makes…|football|ballfoot|footing|balloot
+Butter + fly makes…|butterfly|flybutter|buttery|butterfli
+Cup + cake makes…|cupcake|cakecup|cupping|cakeup
+Star + fish makes…|starfish|fishstar|starring|fishy
+Sand + box makes…|sandbox|boxsand|sandy|sandbag
+Snow + man makes…|snowman|mansnow|snowing|manly
+Which is a compound word?|bedroom|jumping|happy|quickly
+Which is a compound word?|toothbrush|running|slowly|careful
+Which is a compound word?|playground|singing|bigger|tallest
+The two words in "notebook" are…|note and book|no and tebook|not and ebook|n and otebook
+The two words in "airplane" are…|air and plane|a and irplane|ai and rplane|airp and lane
+The two words in "backpack" are…|back and pack|bac and kpack|ba and ckpack|backp and ack
+Which is NOT a compound word?|careful|doghouse|moonlight|pancake`);
+X('e-homo',2,6,`Which word means "a number after three"?|four|for|fore|fur
+Which word means "belonging to them"?|their|there|they're|thare
+Which word means "in that place"?|there|their|they're|thare
+Which word means "they are"?|they're|their|there|thayre
+Which word tells the time of day when the sun is up?|day|dey|dae|dai
+Which word means "not heavy"?|light|lite|lyte|ligt
+Which word means "the opposite of left"?|right|write|rite|wright
+Which word means "to put words on paper"?|write|right|rite|wright
+Which word means "an animal with antlers"?|deer|dear|dere|deir
+Which word means "loved"?|dear|deer|dere|deir
+Which word means "a part of a whole"?|piece|peace|pease|peice
+Which word means "the opposite of weak"?|strong|string|strung|stronk
+Which word means "to buy"?|buy|by|bye|bi
+Which word means "close to"?|by|buy|bye|bie
+Which word means "not any"?|none|nun|nin|nunn
+Which word means "a flower that is red and has thorns"?|rose|rows|roes|roze
+Which word means "a line of seats"?|row|roe|rowe|ro
+Which word means "the past of eat"?|ate|eight|et|att
+Which word is the number after seven?|eight|ate|eite|ait
+Which word means "a story"?|tale|tail|tael|tayl
+Which word is at the end of a dog?|tail|tale|tael|tayl
+Which word means "a boy child"?|son|sun|sone|sonn
+Which word is the star we see in the day?|sun|son|sone|sunn
+Which word means "to move through water by using arms and legs"?|swim|swin|swimm|swem`);
+X('e-prep',2,6,`The cat is ___ the box. (inside)|in|on|over|at
+The bird sits ___ the branch. (on top)|on|under|inside|between
+The ball rolled ___ the table. (below)|under|over|on|above
+The plane flew ___ the clouds. (higher than)|above|below|under|inside
+She walked ___ the school. (to)|to|from|under|of
+We sit ___ the table to eat. (around)|around|inside|behind|upon
+He hid ___ the tree. (at the back of)|behind|before|above|into
+The fish swims ___ the water. (inside)|in|on|above|up
+The dog jumped ___ the fence. (over the top)|over|under|inside|until
+I will wait ___ you. (together)|with|from|of|until
+The book is ___ the shelf. (on top)|on|under|across|into
+She stood ___ two trees. (in the middle)|between|beneath|among|over
+Which word is a preposition?|beside|quickly|happy|jump
+Which word is a preposition?|through|bright|sleepy|run
+The bus goes ___ the bridge. (from one side to the other)|across|inside|toward|into
+He ran ___ the finish line. (toward)|toward|inside|beneath|upon
+The cat slept ___ the bed. (beneath)|under|above|over|beside
+Which phrase has a preposition?|on the roof|very tall|run fast|big dog
+The gift is ___ you. (for)|for|from|nor|but
+We stayed home ___ the rain. (because of)|during|between|beside|upon`);
+X('e-adj',2,6,`Which word describes a noun?|big|run|quickly|and
+In "the red car", the adjective is…|red|the|car|is
+In "a tall tree", the adjective is…|tall|a|tree|in
+In "three cats", the adjective is…|three|cats|the|go
+Which word is an adjective?|soft|jump|slowly|table
+Which word is an adjective?|shiny|sing|under|dog
+Which word is an adjective?|loud|talk|quickly|chair
+The opposite of "hot" is…|cold|warm|heat|hotter
+The opposite of "big" is…|small|large|huge|giant
+The opposite of "happy" is…|sad|glad|joyful|merry
+Which sentence uses an adjective?|The furry cat sat.|The cat sat.|Cats sit.|It sat.
+Which adjective compares two things?|taller|tall|tallest|tallly
+Which adjective compares three or more things?|tallest|taller|tall|more tall
+Add -er to "fast" to compare two things:|faster|fastest|fastly|more fast
+Add -est to "small" to compare many things:|smallest|smaller|smalling|smallly
+Which word tells how something feels?|rough|run|slowly|and
+Which word tells how many?|five|run|quickly|on
+Which word tells what color?|green|jump|beside|and
+Which is an adjective in "the cold wind blew"?|cold|wind|blew|the
+Which is a good adjective for a lemon?|sour|loud|fast|tall`);
+X('e-context',3,10,`"The enormous elephant towered over the tiny mouse." Enormous means…|very big|very small|very fast|very loud
+"She was exhausted after the long race." Exhausted means…|very tired|very happy|very hungry|very angry
+"The room was silent; you could hear a pin drop." Silent means…|without any sound|very loud|very bright|very warm
+"He was reluctant to jump into the cold lake." Reluctant means…|not willing|excited|ready|brave
+"The meal was scarce, so everyone got only a little." Scarce means…|hard to find|plentiful|delicious|spicy
+"The detective was meticulous and checked every tiny detail." Meticulous means…|very careful|very lazy|very noisy|very quick
+"The storm was fierce and tore branches from trees." Fierce means…|violent and strong|gentle|slow|quiet
+"She gave a brief answer, just one word." Brief means…|short|long|loud|rude
+"The tired hikers were grateful for the shelter." Grateful means…|thankful|angry|bored|afraid
+"The puppy was timid and hid behind the couch." Timid means…|shy and scared|bold|noisy|hungry
+"His ancient car was over eighty years old." Ancient means…|very old|brand new|very fast|very small
+"The shop was crowded, and customers jostled each other." Jostled means…|bumped and pushed|waved|thanked|ignored
+"The soup was bland and needed salt." Bland means…|lacking flavor|too spicy|too hot|too sweet
+"The scientist's theory was plausible, so many people believed it." Plausible means…|seems reasonable|impossible|funny|illegal
+"The fragile vase broke when it fell." Fragile means…|easily broken|heavy|colorful|shiny
+"Their friendship was durable and lasted for decades." Durable means…|long-lasting|weak|new|secret
+"The speaker was eloquent and moved the crowd." Eloquent means…|good at expressing ideas|nervous|rude|boring
+"The tourists wandered aimlessly, with no plan." Aimlessly means…|without purpose|quickly|carefully|angrily
+"The mayor made a hasty decision without thinking." Hasty means…|rushed|slow|wise|careful
+"The tiny village was remote, far from any city." Remote means…|far away|crowded|famous|noisy`);
+X('e-fact',3,8,`Which is a fact?|Water boils at 100 degrees Celsius at sea level.|Water tastes better than juice.|Winter is the nicest season.|Dogs are the best pets.
+Which is an opinion?|Pizza is the most delicious food.|Pizza is made with dough.|Pizza can have cheese.|Pizza is often baked.
+Which is a fact?|The Earth orbits the Sun.|The Sun is the prettiest star.|Summer is the best season.|Space is boring.
+Which is an opinion?|Math is the hardest subject.|Math involves numbers.|Math is taught in school.|Math uses addition.
+Which is a fact?|A triangle has three sides.|Triangles are the best shape.|Triangles are boring.|Triangles look silly.
+Which is a fact?|There are 7 days in a week.|Monday is the worst day.|Saturday is too short.|Weeks are boring.
+Which is an opinion?|Soccer is more fun than baseball.|Soccer uses a ball.|Soccer is played on a field.|Soccer has two teams.
+Which is a fact?|Frogs are amphibians.|Frogs are scary.|Frogs are the cutest animal.|Frogs should be pets.
+Which is an opinion?|That movie was too long.|The movie lasted two hours.|The movie has actors.|The movie came out in 2019.
+A fact is something that…|can be proven true|is a feeling|is a guess|changes with each person
+An opinion is something that…|tells what a person thinks or feels|can always be proven|is always true|is a number
+Words like "best", "worst" and "should" often signal…|an opinion|a fact|a date|a number
+Which is a fact?|The Pacific is the largest ocean.|The ocean is scary.|Beaches are the best places.|Swimming is hard.
+Which is a fact?|A year has 12 months.|The best month is July.|Winter feels too long.|December is boring.`);
+X('e-features',2,5,`Which text feature shows the name of a book?|title|index|glossary|caption
+Which text feature tells what a picture shows?|caption|title|index|table
+Which text feature lists chapters and page numbers at the front?|table of contents|glossary|index|bibliography
+Which text feature explains hard words at the back of a book?|glossary|caption|heading|title
+Which text feature lists topics and pages alphabetically at the back?|index|heading|caption|cover
+Words in bold print are usually…|important vocabulary words|mistakes|titles only|page numbers
+A heading tells you…|what a section is about|who the author is|the price|the page count
+A map in an informational text helps you…|see where places are|learn to spell|find the author|count words
+A diagram helps you…|see how parts fit together|hear sounds|find rhymes|know the price
+A chart or table helps you…|compare information|find rhymes|see a story|know the date
+The author of a book is the person who…|wrote it|drew the cover|read it|sold it
+The illustrator is the person who…|drew the pictures|wrote the words|printed the book|bought the book
+Where would you look to find a word's meaning quickly?|glossary|title page|cover|caption
+Where would you find which page has "volcano"?|index|cover|title|caption
+A timeline shows events in…|order by time|alphabetical order|any order|color`);
+X('e-transition',4,10,`Which word shows a contrast?|however|therefore|also|first
+Which word shows a result?|therefore|but|however|although
+Which word adds more information?|furthermore|but|yet|although
+Which word shows order in time?|finally|however|but|although
+Which word introduces an example?|for instance|however|in contrast|instead
+"I studied hard; ___, I passed." Which fits?|therefore|however|but|instead
+"It was raining; ___, we went outside." Which fits?|nevertheless|therefore|for example|similarly
+"First, mix the eggs. ___, add the flour." Which fits?|Next|However|Although|Yet
+"She loves reading. ___, her brother loves sports." Which fits?|In contrast|Similarly|Therefore|Also
+"He was tired. ___, he kept running." Which fits?|Still|So|Because|Since
+"The test was hard. ___, most students did well." Which fits?|Even so|Therefore|For example|Next
+"Dogs are loyal. ___, they are protective." Which fits?|Moreover|However|Instead|In contrast
+Which transition shows cause and effect?|as a result|on the other hand|for instance|meanwhile
+Which transition shows a similarity?|likewise|however|in contrast|otherwise
+Which transition shows a conclusion?|in conclusion|for example|meanwhile|however
+Which word means "at the same time"?|meanwhile|therefore|moreover|otherwise
+"Take your coat; ___, you will be cold." Which fits?|otherwise|therefore|furthermore|similarly
+Which transition shows an alternative?|instead|likewise|moreover|thus
+"I wanted pizza. ___, we had pasta." Which fits?|Instead|Therefore|Similarly|Besides
+A transition word helps the reader…|follow the connection between ideas|find the author|spell better|skip a part`);
+X('e-voice',6,10,`"The cake was eaten by the children." This is…|passive voice|active voice|future tense|a question
+"The children ate the cake." This is…|active voice|passive voice|a fragment|past perfect
+Which sentence is in active voice?|The dog chased the ball.|The ball was chased by the dog.|The ball was chased.|The ball is being chased.
+Which sentence is in passive voice?|The window was broken by the storm.|The storm broke the window.|Storms break windows.|The storm is breaking it.
+In active voice, the subject…|does the action|receives the action|is missing|is a question
+In passive voice, the subject…|receives the action|does the action|is always "I"|is a verb
+Make this active: "The song was sung by Mia."|Mia sang the song.|The song sang Mia.|Mia was sung.|Sung was the song.
+Make this passive: "Tom painted the fence."|The fence was painted by Tom.|Tom was painted.|The fence painted Tom.|Painting was Tom's fence.
+Which is passive?|The letter was mailed yesterday.|She mailed the letter.|I will mail it.|They mail letters.
+Which is active?|Scientists discovered a new planet.|A new planet was discovered.|A planet has been found.|It was discovered by them.
+Passive voice uses a form of "be" plus…|a past participle|an infinitive|a gerund|a noun
+Which sentence hides who did the action?|Mistakes were made.|I made mistakes.|She made mistakes.|They made mistakes.
+Active voice is usually…|clearer and more direct|longer|always wrong|only for questions
+Which is passive?|The bridge was built in 1932.|Workers built the bridge.|They are building it.|Builders build bridges.
+Which is active?|The coach praised the team.|The team was praised.|Praise was given.|The team had been praised.`);
+X('e-clauses',6,10,`A clause that can stand alone is…|an independent clause|a dependent clause|a phrase|a fragment
+A clause that cannot stand alone is…|a dependent clause|an independent clause|a sentence|a complete thought
+Which is a dependent clause?|because it was raining|It was raining.|The rain fell.|We stayed home.
+Which is an independent clause?|The sun set.|When the sun set|After we ate|Because I said so
+Which word starts a dependent clause?|although|and then|period|so far
+In "When I got home, I ate dinner," the dependent clause is…|When I got home|I ate dinner|ate dinner|dinner
+In "I ate dinner because I was hungry," the dependent clause is…|because I was hungry|I ate dinner|ate dinner|I was
+A sentence with one independent clause is…|simple|compound|complex|run-on
+A sentence with two independent clauses joined by "and" is…|compound|simple|complex|a fragment
+A sentence with one independent and one dependent clause is…|complex|simple|compound|a phrase
+Which is a compound sentence?|I like tea, and she likes coffee.|I like tea.|Because I like tea, I drink it.|Tea is hot.
+Which is a complex sentence?|Although it was late, we kept working.|We kept working.|We worked, and they rested.|We worked.
+Which conjunction joins two independent clauses?|but|because|although|since
+A relative clause often begins with…|who or which|and or but|first or last|of or in
+In "The man who called is here," "who called" is a…|relative clause|simple sentence|fragment|phrase
+Which is a fragment?|While the bus was late|The bus was late.|The bus came.|We waited.`);
+X('e-colon',7,10,`A colon can introduce…|a list|a question|an exclamation|a quotation only
+Which is correct?|You will need: a pen, paper and a ruler.|You will need, a pen: paper and a ruler.|You will: need a pen, paper, and a ruler.|You will need a pen: paper: and a ruler.
+Which is correct?|She had one goal: to win.|She had: one goal to win.|She: had one goal to win.|She had one: goal to win.
+A semicolon can join two…|related independent clauses|fragments|questions only|titles
+Which uses a semicolon correctly?|I was tired; I went to bed.|I was; tired I went to bed.|I was tired; and I went to bed.|I was tired I; went to bed.
+Which uses a colon correctly?|Remember this: be kind.|Remember: this be kind.|Remember this be: kind.|Remember this be kind:
+A colon should follow…|a complete sentence|a preposition|a verb|the word "because"
+Which is correct before a list?|We bought three things: milk, eggs and bread.|We bought: three things milk, eggs and bread.|We bought three: things milk, eggs and bread.|We: bought three things, milk eggs and bread.
+A dash can be used to…|show a sudden break or add emphasis|end a sentence|show a question|join two words always
+Which is correct?|I have a plan—let's go!|I have a plan let's—go!|I have—a plan let's go!|I have a plan let's go—
+A semicolon is often followed by…|a conjunctive adverb like "however"|a capital letter always|the word "and" only|a question mark
+Which is correct?|It was late; however, we stayed.|It was late, however; we stayed.|It was late; however we, stayed.|It was; late however, we stayed.
+Parentheses are used to…|add extra information|end a sentence|show a list|show a question
+Hyphens join…|words that work together as one description|two sentences|a question and an answer|a title and a name
+Which is correct?|a well-known author|a well known-author|a well-known author-|a-well known author`);
+X('e-tone',6,10,`"What a wonderful surprise!" The tone is…|joyful|angry|bored|fearful
+"I suppose it will have to do." The tone is…|unenthusiastic|excited|furious|proud
+"Get out of my sight!" The tone is…|angry|cheerful|calm|curious
+"I wonder how that works." The tone is…|curious|angry|sad|bitter
+"Oh, great, another test." (sarcastic) The tone is…|sarcastic|sincere|joyful|calm
+"She slipped quietly into the dark, silent room." The mood is…|mysterious|silly|cheerful|energetic
+"The sun glowed over the happy, singing crowd." The mood is…|cheerful|gloomy|tense|lonely
+Tone is…|the author's attitude toward the subject|the plot|the setting|the title
+Mood is…|the feeling the reader gets|the author's name|the number of pages|the rhyme
+A formal tone would be used in…|a letter to a judge|a text to a friend|a joke|a diary
+An informal tone would be used in…|a message to a friend|a legal contract|a science report|a news headline
+Which word shows a positive tone?|delightful|dreadful|gloomy|bitter
+Which word shows a negative tone?|hostile|cheerful|hopeful|pleasant
+Which tone best fits an obituary?|respectful|silly|angry|boastful
+Which tone best fits a pep talk?|encouraging|bitter|bored|fearful`);
+X('e-poetry',4,10,`A group of lines in a poem is a…|stanza|chapter|paragraph|scene
+Words that end with the same sound rhyme. Which pair rhymes?|moon and spoon|cat and dog|tree and leaf|run and walk
+Repeating the same beginning sound is…|alliteration|simile|rhyme|metaphor
+"Buzz" and "sizzle" are examples of…|onomatopoeia|alliteration|simile|metaphor
+A comparison using "like" or "as" is a…|simile|metaphor|rhyme|stanza
+Saying one thing IS another is a…|metaphor|simile|rhyme|alliteration
+"The wind whispered" is an example of…|personification|simile|rhyme|haiku
+A haiku has how many lines?|3|2|4|5
+A haiku has this syllable pattern:|5-7-5|7-5-7|4-4-4|3-5-3
+A poem that tells a story is a…|narrative poem|haiku|limerick|riddle
+A funny five-line poem with an AABBA rhyme is a…|limerick|haiku|sonnet|ode
+A sonnet has how many lines?|14|10|12|16
+A poem that does not rhyme or follow a pattern is…|free verse|a sonnet|a limerick|an ode
+Rhythm in a poem is…|the beat of the words|the story|the title|the author
+"Peter Piper picked a peck" shows…|alliteration|simile|rhyme only|metaphor
+An "ode" is a poem that…|praises something|tells a joke|has three lines|counts syllables
+"Her smile was sunshine." This is a…|metaphor|simile|rhyme|haiku
+"As brave as a lion." This is a…|simile|metaphor|haiku|stanza
+Which word is an example of imagery?|a smell of fresh bread|the word "and"|a page number|a title
+The speaker of a poem is…|the voice that tells the poem|the poet always|the reader|the title`);
+X('e-rhetoric',8,10,`Ethos appeals to…|credibility|emotion|logic|humor
+Pathos appeals to…|emotion|credibility|logic|authority
+Logos appeals to…|logic and facts|emotion|credibility|fear
+A speaker says "As a doctor for 20 years…" This is…|ethos|pathos|logos|irony
+A speaker shows a photo of a hungry child to move you. This is…|pathos|logos|ethos|a fact
+A speaker cites statistics. This is…|logos|pathos|ethos|a story
+A claim is…|a statement the author argues is true|a fact only|a title|a quote
+A counterargument is…|an opposing view|a conclusion|a title|an example
+Rhetorical questions are asked to…|make a point, not get an answer|get information|end a speech|confuse
+Repetition in a speech is used to…|emphasize a point|fill time|confuse|add facts
+An analogy…|compares two things to explain an idea|lists facts|ends a speech|asks a question
+A strong argument uses…|reasons and evidence|only opinions|only emotion|no evidence
+Bias is…|a one-sided preference|a fact|a statistic|a quote
+A call to action asks the audience to…|do something|laugh|forget|leave
+A bandwagon appeal says…|everyone else is doing it|it is logical|experts agree|it is rare
+An ad hominem attack targets…|the person, not the argument|the evidence|the logic|the data
+A false dilemma says…|there are only two choices when there are more|everything is true|facts are opinions|nothing matters
+A hasty generalization is…|a conclusion drawn from too little evidence|a fact|a summary|a quote`);
+X('e-tense',3,8,`Which sentence is in past tense?|She walked home.|She walks home.|She will walk home.|She is walking home.
+Which sentence is in future tense?|We will visit Grandma.|We visited Grandma.|We visit Grandma.|We are visiting Grandma.
+Which sentence is in present tense?|He plays the guitar.|He played the guitar.|He will play the guitar.|He had played the guitar.
+The past tense of "go" is…|went|goed|gone|going
+The past tense of "run" is…|ran|runned|running|runs
+The past tense of "eat" is…|ate|eated|eaten|eating
+The past tense of "see" is…|saw|seed|seen|seeing
+The past tense of "swim" is…|swam|swimmed|swum|swimming
+The past tense of "bring" is…|brought|bringed|brang|bringing
+The past tense of "think" is…|thought|thinked|thunk|thinking
+The past tense of "write" is…|wrote|writed|written|writing
+The past tense of "begin" is…|began|begun|beginned|beginning
+The past tense of "take" is…|took|taked|taken|taking
+The past tense of "give" is…|gave|gived|given|giving
+The past tense of "make" is…|made|maked|makes|making
+Yesterday, I ___ (play) outside.|played|play|will play|playing
+Tomorrow, I ___ (call) you.|will call|called|calling|calls
+Right now, she ___ (read) a book.|is reading|read|will read|was read
+Last year, we ___ (visit) Paris.|visited|visit|will visit|visiting
+By noon, they ___ (finish) the work. (completed before noon)|will have finished|finish|finishing|finished it
+Add -ed to make most verbs past tense: "jump" becomes…|jumped|jumpt|jumpped|jumping`);
+X('e-affix',4,10,`The prefix "un-" means…|not|again|before|over
+The prefix "re-" means…|again|not|under|between
+The prefix "pre-" means…|before|after|not|against
+The prefix "dis-" means…|not or opposite of|again|before|small
+The prefix "mis-" means…|wrongly|again|before|under
+The prefix "sub-" means…|under|over|before|again
+The prefix "inter-" means…|between|under|against|before
+The suffix "-less" means…|without|full of|able to|again
+The suffix "-ful" means…|full of|without|not|again
+The suffix "-able" means…|can be done|not|again|before
+The suffix "-ly" often makes an…|adverb|noun|number|prefix
+The suffix "-er" often means…|one who does|not|before|again
+"Unhappy" means…|not happy|very happy|again happy|happy before
+"Rewrite" means…|write again|not write|write before|write under
+"Hopeless" means…|without hope|full of hope|hope again|not hoping
+"Careful" means…|full of care|without care|care again|not caring
+"Preview" means…|view before|view again|not view|view under
+"Misspell" means…|spell wrongly|spell again|spell well|not spell
+"Transport" has the root meaning…|carry|see|write|hear
+A root word is…|the base part of a word|a prefix|a suffix|an ending only
+The root "bio" means…|life|earth|water|sound
+The root "geo" means…|earth|life|water|light
+The root "aqua" means…|water|fire|earth|air
+The root "phon" means…|sound|light|life|earth
+The root "graph" means…|write|sound|see|carry
+The root "scope" means…|look|write|hear|carry
+The root "tele" means…|far|near|under|before
+The root "auto" means…|self|far|water|life
+The root "port" means…|carry|see|write|hear
+The root "spect" means…|look|hear|carry|write`);
+X('e-pronoun',2,6,`Which pronoun replaces "Maria"?|she|he|it|they
+Which pronoun replaces "the boys"?|they|he|she|it
+Which pronoun replaces "the book"?|it|he|she|they
+Which pronoun replaces "my brother and I"?|we|they|he|you
+___ am a student.|I|He|They|We
+___ is my friend. (a girl)|She|He|It|They
+The ball is ___. (belongs to me)|mine|my|me|I
+Give the pen to ___. (her)|her|she|hers|they
+Please help ___. (me)|me|I|my|mine
+The dog wagged ___ tail.|its|it's|their|his
+Which is a possessive pronoun?|theirs|they|them|those
+Which is a pronoun?|everyone|quickly|table|jump
+___ are going to the park. (we)|We|Us|Our|Ours
+This gift is for ___. (you and me)|us|we|our|ours
+Which pronoun refers to yourself?|myself|himself|themselves|yourselves
+The pronoun in "She likes pizza" is…|She|likes|pizza|none
+Which pronoun is plural?|they|he|she|it
+Which pronoun is singular?|he|we|they|you all
+"Me and him went home" is better as…|He and I went home.|Him and me went home.|Me and he went home.|I and him went home.
+A pronoun takes the place of a…|noun|verb|adjective|number`);
+X('e-sentence',3,8,`A complete sentence has…|a subject and a predicate|only a noun|only a verb|a question mark
+The subject of a sentence is…|who or what the sentence is about|the action|the end mark|the adjective
+The predicate tells…|what the subject does or is|who the subject is|the title|the punctuation
+In "The dog barked", the subject is…|The dog|barked|dog barked|none
+In "Birds fly south", the predicate is…|fly south|Birds|Birds fly|south
+Which is a complete sentence?|The cat sleeps.|The big cat|Sleeping on the|Because the cat
+Which is a sentence fragment?|Under the bed|I sleep.|It is late.|We ate.
+Which is a run-on sentence?|I like pizza I like pasta.|I like pizza.|I like pasta.|Pizza and pasta are good.
+Which sentence begins with a capital letter?|We played games.|we played games.|we Played games.|we played Games.
+A sentence that tells something is…|declarative|interrogative|imperative|exclamatory
+A sentence that asks something is…|interrogative|declarative|imperative|exclamatory
+A sentence that gives a command is…|imperative|declarative|interrogative|exclamatory
+A sentence that shows strong feeling is…|exclamatory|declarative|interrogative|imperative
+Which is an imperative sentence?|Please sit down.|He sits down.|Does he sit?|What a seat!
+Which is an interrogative sentence?|Where are my keys?|Find my keys.|My keys are lost.|What lost keys!
+Which word group is a sentence?|Birds sing.|Birds in|Sing the|Under birds
+The simple subject of "The tall girl ran" is…|girl|tall|ran|The
+The simple predicate of "The tall girl ran" is…|ran|girl|tall|The
+Which sentence has a compound subject?|Tom and Sam played.|Tom played.|Tom plays and sings.|Sam sang.
+Which sentence has a compound predicate?|She sang and danced.|She and he sang.|She sang.|They danced.`);
+X('e-capital',1,5,`Which word needs a capital letter?|Monday|apple|dog|table
+Which word needs a capital letter?|Texas|river|tree|house
+Which sentence is correct?|My name is Anna.|my name is anna.|My Name is Anna.|my name is Anna.
+Which needs a capital letter?|January|summer|winter|month
+Which is correct?|We visited Paris.|we visited paris.|We visited paris.|we Visited Paris.
+Which is correct?|Dr. Smith is kind.|dr. smith is kind.|Dr. smith is kind.|dr. Smith is kind.
+Which is correct?|I live on Oak Street.|I live on oak street.|i live on Oak Street.|I live on oak Street.
+Which is correct?|The Nile is a river.|the nile is a River.|The nile is a river.|the Nile is a river.
+The word "I" is always…|capitalized|lowercase|underlined|bold
+The first word of every sentence is…|capitalized|lowercase|underlined|in quotes
+Which title is capitalized correctly?|The Lion and the Mouse|the lion and the mouse|The lion And The mouse|The Lion And The Mouse
+Names of holidays are…|capitalized|lowercase|underlined|in quotes
+Names of days and months are…|capitalized|lowercase|underlined|numbers
+Which is correct?|Mount Everest is tall.|mount everest is tall.|Mount everest is tall.|mount Everest is tall.
+Which is correct?|We speak Spanish at home.|we speak spanish at home.|We speak spanish at home.|we Speak Spanish at home.`);
+X('e-lit',5,10,`The main character is the…|protagonist|antagonist|narrator|setting
+The character who opposes the hero is the…|antagonist|protagonist|narrator|author
+The setting is…|when and where a story happens|the problem|the lesson|the ending
+The plot is…|the sequence of events|the setting|the author|the title
+The climax is…|the most exciting turning point|the beginning|the title|the end
+The resolution is…|how the problem is solved|the first scene|the setting|the problem
+A theme is…|the big lesson or message|the setting|the title|a character
+First-person point of view uses…|I and me|he and she|you only|they only
+Third-person point of view uses…|he, she and they|I and me|only you|only we
+Foreshadowing is…|hints about what will happen later|a flashback|a rhyme|a title
+A flashback is…|a scene from the past|a prediction|a rhyme|a title
+Irony is when…|the result is different from what is expected|everything is as expected|a character repeats|a rhyme appears
+Conflict is…|a struggle between opposing forces|a setting|a title|a theme
+An internal conflict happens…|inside a character's mind|between two nations|in nature|in the setting
+A fable usually ends with a…|moral|rhyme|map|recipe
+A biography is a story of…|a real person's life|an imaginary hero|a poem|a map
+An autobiography is written by…|the person it is about|a friend|a historian|a reporter
+Which is a genre of fiction?|mystery|diary|atlas|index
+Symbolism is…|using an object to stand for an idea|rhyming|counting syllables|a long title
+Dialogue is…|characters speaking|a description of the setting|a summary|a title
+A narrator is…|the voice telling the story|always the hero|the author's name|the setting`);
+X('e-idiom',3,8,`"It's raining cats and dogs" means…|it is raining hard|animals are falling|it is a small rain|a pet shop opened
+"Piece of cake" means…|very easy|a dessert|very hard|a party
+"Break a leg" means…|good luck|get hurt|run fast|sit down
+"Under the weather" means…|feeling sick|outside|cold outside|stormy
+"Spill the beans" means…|tell a secret|drop food|cook|clean
+"Hit the books" means…|study|punch|throw books|sell books
+"Cost an arm and a leg" means…|very expensive|very cheap|hurtful|a free gift
+"Once in a blue moon" means…|very rarely|every night|every year|always
+"Let the cat out of the bag" means…|reveal a secret|free a pet|buy a bag|be hungry
+"Bite the bullet" means…|face something hard bravely|eat metal|shoot|run away
+"The ball is in your court" means…|it's your turn to act|play tennis|lose|go home
+"Hold your horses" means…|wait and be patient|ride a horse|run|buy horses
+"Cry over spilled milk" means…|be upset about something already done|clean up|drink milk|be hungry
+"Burn the midnight oil" means…|work late into the night|light a lamp|cook dinner|waste oil
+"Kill two birds with one stone" means…|solve two problems at once|hurt animals|throw rocks|fail twice
+"On cloud nine" means…|extremely happy|very high up|in a plane|sleepy
+"Barking up the wrong tree" means…|making a mistake about a cause|chasing a dog|climbing|resting
+"Beat around the bush" means…|avoid the main point|hit a plant|run|garden
+"Actions speak louder than words" means…|what you do matters more than what you say|shout|talk quietly|be silent
+"A blessing in disguise" means…|something good that seemed bad at first|a costume|a gift box|a secret`);
+/* ---- SAT Reading & Writing extras (G6-10) ---- */
+X('satr-vocab',6,10,`"The scientist's findings were corroborated by independent studies." Corroborated means…|confirmed|denied|ignored|delayed
+"The senator's rhetoric was bombastic and full of grand claims." Bombastic means…|inflated and showy|quiet|precise|boring
+"The painter's style was eclectic, drawing from many traditions." Eclectic means…|drawn from many sources|narrow|modern only|dull
+"Her tone was conciliatory, hoping to end the dispute." Conciliatory means…|aiming to make peace|angry|bored|proud
+"The committee's decision was arbitrary, with no clear reason." Arbitrary means…|based on whim|carefully reasoned|fair|public
+"The policy had unintended, deleterious effects." Deleterious means…|harmful|helpful|neutral|surprising
+"His argument was cogent and convinced the jury." Cogent means…|clear and convincing|confusing|weak|long
+"The novel's prose was lucid and easy to follow." Lucid means…|clear|muddy|ornate|silly
+"The critic was disparaging toward the new film." Disparaging means…|expressing a low opinion|praising|curious|neutral
+"The regime was repressive, silencing all critics." Repressive means…|restraining by force|generous|open|weak
+"The writer's irony was subtle and nuanced." Nuanced means…|having fine distinctions|obvious|simple|rude
+"The data was inconclusive, so no firm decision was made." Inconclusive means…|not settling the matter|decisive|wrong|complete
+"Her ambivalence about the move made her hesitate." Ambivalence means…|mixed feelings|certainty|joy|anger
+"The reforms were gradual rather than abrupt." Gradual means…|happening slowly|sudden|violent|public
+"The tycoon was frugal despite his wealth." Frugal means…|careful with money|wasteful|generous|poor
+"The explorer's journey was arduous." Arduous means…|difficult and tiring|easy|short|boring
+"The villagers were wary of strangers." Wary means…|cautious|friendly|eager|careless
+"The speaker's candor surprised the audience." Candor means…|honesty|secrecy|humor|anger
+"The loophole allowed him to evade the rule." Evade means…|avoid|obey|enforce|create
+"The treaty was ratified by both nations." Ratified means…|formally approved|rejected|forgotten|written`);
+X('satr-trans',6,10,`The company expanded rapidly. ___, it struggled to keep up with demand.|However|Therefore|Similarly|For example
+Rain was forecast. ___, the picnic was moved indoors.|As a result|However|Similarly|In contrast
+Sam trained daily. ___, Lena practiced only on weekends.|In contrast|Similarly|Therefore|For instance
+Many birds migrate. ___, the Arctic tern travels pole to pole.|For example|However|Nevertheless|In contrast
+The study was small. ___, its results were widely cited.|Nevertheless|Therefore|For example|Similarly
+Plants need light. ___, they need water and nutrients.|Additionally|However|In contrast|Instead
+The bridge was old. ___, engineers decided to replace it.|Consequently|However|Meanwhile|Likewise
+She loved math. ___, she chose to major in physics.|Thus|Nevertheless|In contrast|Meanwhile
+The first plan failed. ___, the team tried a new approach.|Then|However|Besides|Likewise
+Some critics praised the film. ___, others found it dull.|Others|Therefore|Consequently|Thus
+The soil was dry. ___, the crop yield fell.|As a result|On the other hand|Nevertheless|Similarly
+He is a gifted writer. ___, he is an excellent editor.|Moreover|However|Instead|In contrast
+The results were clear. ___, the team still repeated the test.|Even so|Therefore|For instance|Thus
+Jan saved money. ___, she bought a car.|Eventually|However|Nevertheless|Instead
+The experiment seemed simple. ___, it required precise timing.|In fact|Therefore|Likewise|Similarly
+Wolves hunt in packs. ___, lions hunt in prides.|Similarly|However|Nevertheless|Instead
+Choose the transition showing a concession:|Admittedly|Therefore|Moreover|Likewise
+Choose the transition showing a summary:|In short|Nevertheless|In contrast|Meanwhile
+Choose the transition showing emphasis:|Indeed|Alternatively|Instead|Otherwise
+Choose the transition showing an alternative:|Alternatively|Therefore|Moreover|Likewise`);
+X('satr-bound',6,10,`Which is correct?|The storm passed; we went outside.|The storm passed, we went outside.|The storm passed we went outside.|The storm passed: we went outside.
+Which is correct?|Although it was late, she kept working.|Although it was late she, kept working.|Although it was late; she kept working.|Although, it was late she kept working.
+Which is a complete sentence?|The committee voted yesterday.|Voting yesterday.|Because the committee voted.|The committee that voted.
+Which is correct?|I wanted to go, but I was tired.|I wanted to go but, I was tired.|I wanted to go; but I was tired.|I wanted to go, I was tired.
+Which fixes the comma splice "He ran, he won"?|He ran, and he won.|He ran, he, won.|He ran; and he won.|He ran he won.
+Which is correct?|The book, which I borrowed, is overdue.|The book which I borrowed, is overdue.|The book, which I borrowed is overdue.|The book which, I borrowed is overdue.
+Which is correct?|Sara, my cousin, plays violin.|Sara my cousin, plays violin.|Sara, my cousin plays violin.|Sara my cousin plays, violin.
+Which is correct?|We need eggs, milk and flour.|We need, eggs, milk and flour.|We need eggs milk, and flour.|We, need eggs, milk and flour.
+Which is correct?|She said that she would come.|She said, that she would come.|She said that, she would come.|She, said that she would come.
+Which is correct?|The cat chased the mouse; it escaped.|The cat chased the mouse it; escaped.|The cat chased; the mouse it escaped.|The cat; chased the mouse it escaped.
+Which fixes the fragment "Walking home in the rain."?|I was walking home in the rain.|Walking, home in the rain.|Walking home. In the rain.|Home in the rain walking.
+Which is correct?|Whoever wins gets a prize.|Whoever, wins gets a prize.|Whoever wins, gets a prize.|Whoever wins; gets a prize.
+Which is correct?|When the bell rang, students left.|When the bell rang students, left.|When, the bell rang students left.|When the bell rang; students left.
+Which is correct?|Marie Curie, a physicist, won two Nobel Prizes.|Marie Curie a physicist, won two Nobel Prizes.|Marie Curie, a physicist won two Nobel Prizes.|Marie, Curie a physicist, won two Nobel Prizes.
+Which is correct?|He studied hard, so he passed.|He studied hard so, he passed.|He studied hard; so he passed.|He studied hard so he, passed.`);
+X('satr-agree',6,10,`The box of books ___ heavy.|is|are|were|be
+The students in the class ___ ready.|are|is|was|has
+Neither the teacher nor the students ___ late.|were|was|is|be
+Each of the players ___ a uniform.|has|have|having|are having
+A group of birds ___ flying south.|is|are|were|have been
+The news ___ surprising.|was|were|are|have been
+Mathematics ___ my favorite subject.|is|are|were|have
+The committee ___ made its decision.|has|have|are|were
+Either the dog or the cats ___ outside.|are|is|was|has been
+One of my friends ___ moving away.|is|are|were|be
+The team and its coach ___ celebrating.|are|is|was|has
+Everyone ___ invited.|is|are|were|have been
+The people ___ waiting.|are|is|was|has
+Which pronoun is correct? "A student must bring ___ ID."|his or her|their|them|they
+Which is correct?|The data support the claim.|The data supports the claim.|The data is supporting claims.|The data has support the claim.
+Which tense is consistent? "She opened the door and ___ inside."|looked|looks|will look|had look
+Which is correct?|If I were you, I would go.|If I was you, I would go.|If I am you, I would go.|If I be you, I would go.
+Which is correct?|Neither of the answers is correct.|Neither of the answers are correct.|Neither of the answers were correct.|Neither of the answers be correct.
+Which is correct?|The company changed its policy.|The company changed their policy.|The company changed they policy.|The company changed it policy.`);
+X('satr-punct',6,10,`Which is correct?|The dog's bone was buried.|The dogs bone was buried.|The dogs' bone's was buried.|The dog's bone's was buried.
+Which is correct?|The students' desks were clean. (many students)|The student's desks were clean. (many students)|The students desks' were clean.|The studentses desks were clean.
+Which is correct?|It's raining outside.|Its raining outside.|Its' raining outside.|It is' raining outside.
+Which is correct?|The cat licked its paw.|The cat licked it's paw.|The cat licked its' paw.|The cat licked its paw's.
+Which is correct?|My brother, who lives in Ohio, called.|My brother who lives in Ohio, called.|My brother, who lives in Ohio called.|My, brother who lives in Ohio called.
+Which is correct?|"Come here," she said.|"Come here" she said.|"Come here", she said.|"Come here," She said.
+Which is correct?|He asked, "Are you ready?"|He asked "Are you ready?"|He asked, "are you ready?"|He asked: "Are you ready."
+Which is correct?|The following items are needed: rope, a lamp and a map.|The following items are needed, rope: a lamp and a map.|The following: items are needed rope, a lamp, a map.|The following items: are needed rope, a lamp and a map.
+Which is correct?|She was happy; however, he was not.|She was happy, however, he was not.|She was happy; however he was not.|She was happy however; he was not.
+Which is correct?|The three-year-old child ran.|The three year old child ran.|The three-year old child ran.|The three year-old child ran.
+Which is correct?|It was a cold, dark night.|It was a cold dark, night.|It was, a cold dark night.|It was a cold dark night,.
+Which is correct?|Because it rained, we stayed in.|Because it rained we, stayed in.|Because, it rained we stayed in.|Because it rained; we stayed in.
+Which is correct?|Whose book is this?|Who's book is this?|Whos book is this?|Whose' book is this?
+Which is correct?|They're going to their house over there.|Their going to there house over they're.|They're going to there house over their.|Their going to they're house over there.
+Which is correct?|The winners were Ana, Ben and Cy.|The winners were, Ana Ben, and Cy.|The winners, were Ana Ben and Cy.|The winners were Ana, Ben, and, Cy.`);
+X('satr-mod',7,10,`Which is parallel?|She likes running, swimming and biking.|She likes running, to swim and biking.|She likes to run, swimming and bike.|She likes run, swim and biking.
+Which is parallel?|He wanted to eat, to sleep and to relax.|He wanted to eat, sleeping and relax.|He wanted eating, to sleep and relaxing.|He wanted to eat, sleep and relaxing.
+Which fixes the dangling modifier "Running late, the bus left"?|Running late, I missed the bus.|Running late, the bus missed me.|Running, the bus late left.|The bus, running late, missed.
+Which has a misplaced modifier?|I saw a dog on my way home with a limp.|I saw a limping dog on my way home.|On my way home, I saw a limping dog.|I saw a dog with a limp on my way home.
+Which is parallel?|The job requires patience, skill and honesty.|The job requires patience, being skilled and honesty.|The job requires patient, skill and honest.|The job requires to be patient, skill and honest.
+Which is best?|After finishing the test, she handed it in.|After finishing the test, it was handed in.|Finishing the test, it was handed in by her.|After the test finished, handed in.
+A dangling modifier is…|a modifier with no clear word to describe|a modifier in the right place|a type of noun|a punctuation mark
+Which is correct?|Neither the coach nor the players were ready.|Neither the coach nor the players was ready.|Neither the coach or the players were ready.|Neither coach nor players is ready.
+Which comparison is logical?|The weather in Spain is warmer than that in Canada.|The weather in Spain is warmer than Canada.|Spain's weather is warmer than Canada.|Spain is warmer than Canada's weather's.
+Which is parallel?|not only smart but also kind|not only smart but kindly|not only being smart but kind|not only smart but being kindness
+Which is correct?|Having studied hard, she felt confident.|Having studied hard, confidence came to her.|Having studied hard, the test was easy for her.|Having studied hard, was confident.`);
+X('satr-concise',7,10,`Which is most concise?|The meeting begins at noon.|The meeting will be starting at the hour of noon.|The meeting is going to begin at noon time.|At noon time, the meeting will be beginning.
+Which is most concise?|We left early.|We made the decision to leave early.|We left at an early time.|We departed early in the morning hours.
+Which is most concise?|She is a doctor.|She is a person who is a doctor.|She works as a doctor by profession.|She is a doctor by occupation.
+Which phrase is redundant?|past history|history|the history|a history
+Which phrase is redundant?|end result|result|the result|a result
+Which phrase is redundant?|free gift|gift|a gift|the gift
+Which phrase is redundant?|advance planning|planning|a plan|the plan
+Which is most concise?|Due to rain, the game was canceled.|Due to the fact that it was raining, the game was canceled.|Because of the fact of rain, the game was canceled.|The game, due to rainy conditions, was canceled.
+"In order to" can usually be replaced with…|to|so as for|in the order|for the sake of
+"At this point in time" can usually be replaced with…|now|then|never|later
+"Each and every" can usually be replaced with…|every|some|few|none
+Which is the most precise?|The storm devastated the town.|The storm did bad stuff to the town.|The storm made the town not good.|The storm was bad for the town.
+Which is the best formal word?|purchase|get|grab|snag
+Which is the best formal word?|assist|help out|lend a hand|chip in
+Which is more concise?|They disagreed.|They had a disagreement with each other.|They were in disagreement.|They did not agree with each other.`);
+X('satr-main',6,10,`A passage describes how bees communicate through dancing. The main idea is…|bees use dances to share information|bees are insects|honey is sweet|flowers are colorful
+A passage explains why the Roman Empire fell, listing many causes. The main idea is…|several factors led to Rome's decline|Rome was a city|emperors wore togas|Rome had roads
+A passage describes how recycling reduces waste, saves energy and protects resources. The main idea is…|recycling benefits the environment|recycling is boring|cans are metal|paper is made from trees
+A passage tells how a girl trained for months and finally won a marathon. The main idea is…|hard work can lead to success|marathons are long|running shoes are important|races have prizes
+A passage describes how volcanoes form and erupt. The main idea is…|how volcanoes form and erupt|volcanoes are hot|Hawaii has volcanoes|lava is orange
+The main idea is usually found…|in the first or last sentences|only in the middle|in the title only|nowhere
+Supporting details…|explain or prove the main idea|replace the main idea|are always opinions|are not needed
+A summary should include…|the main idea and key details|every detail|the reader's opinion|only the title
+A good title shows…|the main idea|the first word|the author's name|the page number
+Which is too narrow to be a main idea?|a single example in the passage|the central point|the whole passage|the author's message
+Which is too broad to be a main idea?|a statement much bigger than the passage covers|the central point|a key detail|a summary
+A topic is…|the subject of a passage|the main argument|a quote|a detail
+A main idea differs from a topic because it…|makes a point about the topic|is a single word|is a title only|is always a question
+In a persuasive passage the main idea is often…|the author's claim|a statistic|a quote|a detail
+To find the main idea, ask…|what is the whole passage mostly about?|what is the longest sentence?|who is the author?|how many words are there?`);
+X('satr-infer',6,10,`The text says, "Maya packed an umbrella and rain boots." You can infer…|rain is expected|it is sunny|Maya is at the beach|Maya is late
+The text says, "Tom's hands shook as he walked on stage." You can infer…|Tom is nervous|Tom is angry|Tom is bored|Tom is sleepy
+The text says, "The streets were empty and every shop was dark." You can infer…|it is late at night or a holiday|it is noon|a parade is happening|a sale is on
+The text says, "She checked her watch again and again." You can infer…|she is impatient or anxious|she is relaxed|she is lost|she is hungry
+The text says, "The crowd roared when the final goal went in." You can infer…|the fans were thrilled|the fans were bored|the game was canceled|the team lost badly
+The text says, "He slammed the door and stomped upstairs." You can infer…|he is angry|he is happy|he is sleepy|he is confused
+The text says, "Plants near the window leaned toward the glass." You can infer…|they grow toward light|they are dying|they need soil|they like glass
+An inference is…|a conclusion based on evidence and reasoning|a quote|a guess with no evidence|a fact stated directly
+To make an inference, combine…|clues in the text with what you know|only your opinions|only the title|a dictionary definition
+Which is NOT a good inference?|A conclusion with no support in the text|A conclusion backed by clues|A conclusion close to the text|A conclusion that fits all details
+The text says, "After the test, Leo sighed with relief." You can infer…|the test was stressful|Leo failed|Leo was angry|the test hasn't happened
+The text says, "The store's shelves were nearly bare." You can infer…|goods are running out|the store is new|it's closing time|shoppers are leaving
+The text says, "The old dog perked up at the sound of keys." You can infer…|the dog expects a walk or a person|the dog is sick|the dog hates keys|the dog is asleep
+The text says, "Her essay was marked with red corrections." You can infer…|the essay had mistakes|the essay was perfect|the paper was blank|the teacher was away
+The text says, "He wore a jacket, scarf and gloves to school." You can infer…|the weather is cold|it is summer|it is a beach day|he is late`);
+X('satr-struct',7,10,`A passage that lists events in time order is organized…|chronologically|by cause and effect|by comparison|by problem and solution
+A passage that explains why something happened is organized by…|cause and effect|chronology|description|listing
+A passage that shows similarities and differences is organized by…|compare and contrast|chronology|cause and effect|sequence
+A passage that presents an issue and a fix is organized by…|problem and solution|chronology|description|sequence
+The author's purpose when explaining how to bake bread is to…|inform|persuade|entertain|mourn
+The author's purpose in an ad is usually to…|persuade|inform only|entertain only|mourn
+The author's purpose in a funny story is mostly to…|entertain|persuade|inform|warn
+The first paragraph of an essay usually…|introduces the topic|concludes|lists sources|ends the argument
+The last paragraph of an essay usually…|concludes or summarizes|introduces|starts the topic|lists sources
+A thesis statement…|states the main argument|asks a question|lists details|tells a story
+Topic sentences…|state the main idea of a paragraph|end a paragraph|list sources|are optional
+A quotation in an essay is often used to…|support a point|start a story|end a paragraph|change topics
+An analogy in a passage is used to…|explain an idea by comparison|list facts|end the passage|ask questions
+A rhetorical question in a passage is used to…|make the reader think|get facts|end a paragraph|list items
+A transition between paragraphs helps…|connect ideas|hide ideas|end the essay|change the author`);
+X('satr-data',7,10,`A table shows apples sold: Mon 12, Tue 18, Wed 15. Which day had the most sales?|Tuesday|Monday|Wednesday|all equal
+A table shows apples sold: Mon 12, Tue 18, Wed 15. What is the total?|45|40|33|50
+A bar graph shows A=30, B=45, C=15. Which is the smallest?|C|A|B|none
+A graph shows steady growth from 10 to 50 over 5 years. This is a…|rising trend|falling trend|flat trend|zigzag only
+A pie chart shows 25% for X. If the total is 200, X is…|50|25|100|75
+A study of 100 people found 30 like tea. What percent like tea?|30%|3%|300%|70%
+A line graph falls each month. Which claim fits?|Numbers are decreasing.|Numbers are increasing.|Numbers stay the same.|Numbers are random.
+Which claim is supported if sales rose from 40 to 60?|Sales increased by 50%|Sales fell by half|Sales were unchanged|Sales doubled
+Percent change from 50 to 75 is…|50% increase|25% increase|75% increase|150% increase
+A claim says "most students prefer math." For support, more than ___ percent must prefer math.|50|25|10|75
+Correlation does not always mean…|causation|data|a graph|a trend
+A graph's title tells…|what the graph shows|the author|the answer|the color
+The x-axis of a graph usually shows…|the independent variable|the title|the totals|the key
+A key (legend) on a graph explains…|what symbols or colors mean|the author|the date|the source only
+If a graph's axis starts at 90 instead of 0, small differences may look…|bigger than they are|smaller|unchanged|missing`);
+X('satr-evid',7,10,`Claim: Exercise improves mood. Which evidence best supports it?|A study showing people reported better moods after exercising|A statement that exercise is popular|A list of gyms|A story about shoes
+Claim: Electric cars reduce air pollution. Best evidence?|Data showing lower tailpipe emissions|Their price|Their color|Their speed
+Claim: Reading boosts vocabulary. Best evidence?|Students who read daily scored higher on vocabulary tests|Books are heavy|Libraries are quiet|Reading is fun
+Claim: The new law reduced traffic deaths. Best evidence?|Deaths fell 20% after the law passed|The law is long|The law was debated|Drivers dislike laws
+Claim: Sleep affects memory. Best evidence?|Students who slept well recalled more facts|Beds are comfortable|Sleep is common|Night is dark
+Which evidence is weakest?|A single anecdote|A large controlled study|Repeated experiments|Official data
+Which source is most reliable for medical facts?|a peer-reviewed journal|an anonymous post|an advertisement|a rumor
+Evidence that contradicts a claim…|weakens the claim|supports the claim|has no effect|proves it
+A claim is best supported by…|relevant, specific evidence|vague statements|emotion only|unrelated facts
+Quantitative evidence uses…|numbers and measurements|opinions|stories only|feelings
+Qualitative evidence uses…|descriptions and observations|only statistics|only graphs|only tables
+A larger sample size generally makes evidence…|more reliable|less reliable|irrelevant|biased
+A source with a conflict of interest is…|less trustworthy|more trustworthy|always correct|a fact
+Which best supports "The town needs a new library"?|Residents' survey: 80% want one|The town has a river|Books are old|Libraries have chairs
+Evidence that is outdated…|may no longer be reliable|is always best|is always wrong|is a fact`);
+
+/* ===== EXTRA QUESTIONS 2: Science, Physics, Human Biology, Electrical Engineering, Crime ===== */
+X('sc-animals',0,6,`Which animal is the largest on land?|elephant|giraffe|hippo|rhino
+Which animal can change color to hide?|chameleon|elephant|dog|cow
+Which animal has a long trunk?|elephant|horse|zebra|lion
+Which animal hibernates in winter?|bear|goldfish|dog|horse
+A group of fish is called a…|school|herd|pack|flock
+A group of wolves is called a…|pack|herd|school|flock
+A baby cat is called a…|kitten|puppy|cub|calf
+A baby cow is called a…|calf|kid|lamb|foal
+A baby sheep is called a…|lamb|kid|calf|cub
+Which animal lays eggs?|chicken|dog|cat|cow
+Which animal is a mammal?|dolphin|shark|trout|eel
+Which animal is a reptile?|snake|frog|robin|whale
+Which animal is a bird that cannot fly?|penguin|eagle|owl|sparrow
+Which animal spins a web?|spider|ant|bee|beetle
+Which animal makes honey?|bee|ant|fly|beetle
+Which is the fastest land animal?|cheetah|lion|horse|elephant
+Which animal carries its home on its back?|snail|rabbit|bird|ant
+Which animal has black and white stripes?|zebra|lion|giraffe|bear
+Which animals are cold-blooded?|reptiles|mammals|birds|humans
+Which animal has the longest neck?|giraffe|elephant|horse|camel
+Which bird is a nocturnal hunter?|owl|robin|duck|parrot
+Which animal lives in a hive?|bee|bear|rabbit|duck
+What do caterpillars turn into?|butterflies or moths|beetles|ants|spiders
+Which animal has eight legs?|spider|ant|bee|fly
+Which sea animal has eight arms?|octopus|jellyfish|shark|whale`);
+X('sc-plants',1,6,`Which part of a plant holds it up?|stem|root|petal|seed
+Which part of a plant makes seeds?|flower|root|stem|leaf
+What color is chlorophyll?|green|red|blue|yellow
+Plants take in water through their…|roots|petals|seeds|fruit
+Which is a root vegetable?|carrot|lettuce|corn|tomato
+Which is the seed part we eat?|corn kernel|carrot|celery|spinach
+What do bees take from flowers?|nectar|seeds|roots|stems
+Pollination moves pollen from one flower to…|another flower|the root|the soil|the stem
+Which plant grows from a bulb?|tulip|oak|maple|pine
+Which tree keeps its needles in winter?|pine|maple|oak|birch
+Which tree drops its leaves in autumn?|maple|pine|spruce|fir
+A seed needs water, warmth and…|air|candy|noise|plastic
+What do we call a plant's first growth from a seed?|germination|migration|evaporation|erosion
+Which part of a plant protects the flower bud?|sepal|root|stem|fruit
+Cactuses store water in their…|stems|petals|roots only|seeds
+Which plants make cones?|conifers|ferns|mosses|grasses
+Which part of the flower is colorful and attracts insects?|petal|root|stem|bark
+Plants give off which gas?|oxygen|helium|methane|smoke
+Which is a fruit?|apple|carrot|potato|celery
+What do we call plants that live only one year?|annuals|perennials|biennials|evergreens
+Which plant does NOT have seeds?|fern|rose|oak|bean`);
+X('sc-body',2,8,`Which organ helps you digest food first with saliva?|mouth|heart|lungs|liver
+How many bones does an adult human have?|206|106|306|50
+Which organ filters your blood and makes urine?|kidneys|lungs|heart|stomach
+Which is the largest organ of the body?|skin|liver|brain|heart
+Which carries oxygen in your blood?|red blood cells|white blood cells|platelets|plasma
+Which blood cells fight germs?|white blood cells|red blood cells|platelets|plasma
+Which part of the eye lets in light?|pupil|iris|retina|eyelid
+Which sense uses the tongue?|taste|smell|hearing|sight
+Which bone protects the brain?|skull|rib|femur|spine
+Which muscle pumps blood?|heart|biceps|stomach|diaphragm
+Which tube carries air to the lungs?|windpipe|esophagus|artery|vein
+Which tube carries food to the stomach?|esophagus|windpipe|artery|vein
+Which vessels carry blood away from the heart?|arteries|veins|nerves|lungs
+Where does most nutrient absorption happen?|small intestine|stomach|mouth|lungs
+What do we call the largest bone in the leg?|femur|tibia|rib|skull
+Which system sends messages through the body?|nervous system|digestive system|skeleton|skin
+Which organ controls thinking?|brain|heart|liver|kidney
+Which part of the ear collects sound?|outer ear|retina|iris|skin
+Your heartbeat can be felt as a…|pulse|breath|reflex|sneeze
+Which food group builds muscles?|protein|candy|salt|ice
+Which vitamin do we get from sunlight?|vitamin D|vitamin C|vitamin A|vitamin B
+Which mineral builds strong bones?|calcium|iron|sodium|helium
+What protects the heart and lungs?|rib cage|skull|pelvis|femur
+What do we call the tubes that carry blood back to the heart?|veins|arteries|nerves|bones
+How many chambers does the human heart have?|4|2|3|6`);
+X('sc-earth',1,8,`The Earth's outermost layer is called the…|crust|mantle|core|magma
+The hot liquid rock under the ground is called…|magma|lava|ash|sand
+Which layer of Earth is the hottest?|inner core|crust|mantle|outer core
+Which is the largest ocean?|Pacific|Atlantic|Indian|Arctic
+About how much of Earth is covered by water?|71%|10%|25%|50%
+Which is the tallest mountain above sea level?|Mount Everest|Mount Fuji|Mount Kilimanjaro|Mount Rainier
+Which is the longest river in the world (commonly cited)?|Nile|Mississippi|Thames|Danube
+A hole in a mountain that erupts lava is a…|volcano|canyon|delta|cave
+Which rock forms from cooled lava?|igneous|sedimentary|metamorphic|fossil
+Which rock forms in layers from sand and mud?|sedimentary|igneous|metamorphic|volcanic
+Which rock is changed by heat and pressure?|metamorphic|igneous|sedimentary|fossil
+Which is a mineral?|quartz|wood|plastic|glass
+What do we call wearing away of rock by wind and water?|erosion|evaporation|condensation|migration
+What causes earthquakes?|moving tectonic plates|the Moon|the wind|the rain
+Which tool measures earthquakes?|seismograph|thermometer|barometer|compass
+The line that divides Earth into north and south halves is the…|equator|prime meridian|tropic|pole
+Which layer of Earth is liquid metal?|outer core|crust|mantle|inner core
+Soil is made of tiny bits of rock and…|decayed plants and animals|plastic|glass|metal
+Which is a fossil fuel?|coal|wind|sunlight|water
+Which is a renewable resource?|solar energy|oil|coal|natural gas
+A large mass of moving ice is a…|glacier|dune|delta|canyon
+Which landform is flat land at a high elevation?|plateau|valley|island|delta
+Which is surrounded by water on all sides?|island|peninsula|valley|plain
+Which feature is land surrounded by water on three sides?|peninsula|island|valley|plateau`);
+X('sc-weather',0,5,`What do we call frozen rain that falls as ice balls?|hail|snow|fog|mist
+Which instrument measures temperature?|thermometer|barometer|anemometer|ruler
+Which instrument measures wind speed?|anemometer|thermometer|barometer|compass
+Which instrument measures air pressure?|barometer|thermometer|anemometer|ruler
+What is a very strong spinning storm over land called?|tornado|breeze|drizzle|fog
+What is a big storm over warm ocean water called?|hurricane|tornado|blizzard|drizzle
+Which cloud is high and wispy?|cirrus|cumulus|stratus|nimbus
+Which cloud is puffy and white?|cumulus|cirrus|stratus|fog
+Which clouds often bring rain?|nimbus|cirrus|cumulus|none
+Water turning into vapor is called…|evaporation|condensation|precipitation|freezing
+Vapor turning into drops is called…|condensation|evaporation|melting|erosion
+Rain, snow and hail are all…|precipitation|evaporation|erosion|pollution
+Which season is the coldest?|winter|summer|spring|fall
+Which season has the longest days?|summer|winter|fall|spring
+What is lightning's sound called?|thunder|echo|siren|whisper
+What do we call a long time without rain?|drought|flood|blizzard|monsoon
+Fog is a cloud that is…|near the ground|very high|made of ice only|made of smoke
+What do we call the weather of a place over many years?|climate|forecast|season|storm
+A scientist who studies weather is a…|meteorologist|geologist|botanist|biologist
+Which wind direction does a weather vane point toward?|where the wind comes from|where the wind goes|up|down`);
+X('sc-matter',1,8,`Which is a solid?|rock|water|air|steam
+Which is a liquid?|milk|ice|wood|steam
+Which is a gas?|oxygen|water|sand|metal
+Ice melting is a change from…|solid to liquid|liquid to gas|gas to solid|solid to gas
+Water boiling is a change from…|liquid to gas|solid to liquid|gas to liquid|solid to gas
+Water freezes at what temperature in Celsius?|0 degrees|100 degrees|10 degrees|-50 degrees
+Water boils at what temperature in Celsius?|100 degrees|0 degrees|50 degrees|212 degrees
+Everything that has mass and takes up space is…|matter|energy|light|sound
+Mass is measured in…|kilograms|liters|meters|seconds
+Volume is measured in…|liters|kilograms|degrees|newtons
+Which is a physical change?|cutting paper|burning wood|rusting iron|baking a cake
+Which is a chemical change?|burning wood|melting ice|cutting paper|breaking glass
+When two or more substances mix but do not react it's a…|mixture|compound|element|new material
+Which is made of only one kind of atom?|an element|a mixture|a solution|a compound
+Which is a compound?|water|oxygen|gold|iron
+Salt dissolving in water makes a…|solution|solid|gas|metal
+Which is a good conductor of heat?|metal|wood|foam|cloth
+Which is a good insulator?|rubber|copper|iron|silver
+Density is how much mass is in a given…|volume|color|time|speed
+A magnet attracts…|iron|plastic|wood|glass
+Which state of matter has a definite shape and volume?|solid|liquid|gas|plasma
+Which state of matter spreads out to fill its container?|gas|solid|liquid|none
+Air is mostly which gas?|nitrogen|oxygen|helium|carbon dioxide
+The smallest unit of an element is an…|atom|cell|molecule|crystal`);
+X('sc-energy',3,10,`Energy of motion is called…|kinetic energy|potential energy|thermal energy|chemical energy
+Stored energy is called…|potential energy|kinetic energy|sound energy|light energy
+Energy from the Sun is…|solar energy|nuclear energy|wind energy|tidal energy
+Which is a renewable energy source?|wind|coal|oil|natural gas
+Energy cannot be created or destroyed. This is the law of…|conservation of energy|gravity|motion|inertia
+A battery stores which kind of energy?|chemical|sound|light|nuclear
+Food stores which kind of energy?|chemical|nuclear|kinetic|sound
+A moving car has which energy?|kinetic|potential only|none|nuclear
+A rock at the top of a hill has which energy?|potential|kinetic only|sound|none
+Energy is measured in…|joules|newtons|watts|meters
+Power is measured in…|watts|joules|newtons|volts
+A light bulb changes electrical energy to light and…|heat|sound only|motion only|nothing
+A fan changes electrical energy to…|motion|light only|sound only|food
+Burning fuel changes chemical energy to…|heat and light|potential energy|nuclear energy|none
+Which is a nonrenewable resource?|coal|wind|sunlight|water power
+Hydroelectric power uses…|flowing water|wind|sunlight|coal
+Geothermal energy comes from…|heat inside Earth|the Sun|wind|tides
+Nuclear power plants get energy from splitting…|atoms|water|coal|wind
+Heat moves from…|hot to cold|cold to hot|cold to cold|nowhere
+Which way of heat transfer is by direct touch?|conduction|convection|radiation|evaporation`);
+X('sc-chem',7,10,`What is the chemical symbol for water?|H2O|CO2|O2|NaCl
+What is the chemical symbol for gold?|Au|Ag|Gd|Go
+What is the chemical symbol for sodium?|Na|S|So|N
+What is the chemical symbol for iron?|Fe|Ir|In|I
+What is the chemical symbol for potassium?|K|P|Po|Pt
+What is the chemical symbol for silver?|Ag|Au|Si|Sv
+What is the chemical symbol for carbon?|C|Ca|Co|Cr
+What is the chemical symbol for oxygen?|O|Ox|Og|Om
+What is the atomic number of hydrogen?|1|2|8|0
+What is the atomic number of carbon?|6|12|8|4
+The pH of pure water is about…|7|1|14|0
+A solution with pH below 7 is…|acidic|basic|neutral|salty
+A solution with pH above 7 is…|basic|acidic|neutral|sour
+Table salt is made of sodium and…|chlorine|carbon|calcium|copper
+Which particles are in the nucleus?|protons and neutrons|electrons only|protons and electrons|neutrons and electrons
+Which particle has a negative charge?|electron|proton|neutron|nucleus
+Which particle has no charge?|neutron|proton|electron|ion
+Elements in the same column of the periodic table share similar…|properties|sizes|colors|names
+Noble gases are…|unreactive|very reactive|metals|liquids
+A substance that speeds up a reaction without being used up is a…|catalyst|solvent|solute|product
+Starting substances in a reaction are called…|reactants|products|catalysts|isotopes
+New substances made in a reaction are called…|products|reactants|solvents|solutes
+Rust is formed when iron reacts with oxygen and…|water|helium|nitrogen|argon
+The law of conservation of mass says mass is…|not lost in a reaction|always lost|always gained|doubled
+An atom that has gained or lost electrons is an…|ion|isotope|element|molecule`);
+X('sc-life',5,10,`The basic unit of life is the…|cell|atom|organ|tissue
+Which organelle makes energy for the cell?|mitochondria|nucleus|ribosome|vacuole
+Which organelle holds the DNA?|nucleus|mitochondria|vacuole|membrane
+Plant cells have a rigid outer…|cell wall|nucleus|ribosome|mitochondria
+Which organelle does photosynthesis?|chloroplast|mitochondria|nucleus|ribosome
+Which process do cells use to divide?|mitosis|osmosis|erosion|evaporation
+Which are the building blocks of proteins?|amino acids|sugars|fats|vitamins
+DNA stands for…|deoxyribonucleic acid|dioxide nitric acid|dense nuclear acid|dual nitrogen atom
+A trait passed from parent to offspring is…|inherited|learned|acquired|random
+Different forms of a gene are called…|alleles|cells|organs|chromosomes
+A dominant allele…|shows when present|hides always|is rare|is recessive
+Organisms that make their own food are…|producers|consumers|decomposers|predators
+Organisms that eat others are…|consumers|producers|decomposers|plants
+Organisms that break down dead matter are…|decomposers|producers|herbivores|carnivores
+The scientist who developed the classification system with Latin names is…|Linnaeus|Darwin|Mendel|Pasteur
+The first level of biological classification (broadest) is…|domain|species|genus|family
+The most specific level of classification is…|species|kingdom|phylum|class
+Which kingdom includes mushrooms?|fungi|plants|animals|bacteria
+Bacteria are…|single-celled organisms|multicellular plants|animals|viruses
+Who is called the father of genetics?|Gregor Mendel|Charles Darwin|Louis Pasteur|Isaac Newton
+Osmosis is the movement of…|water across a membrane|food into the stomach|air into lungs|sound waves
+The process by which cells make energy using oxygen is…|cellular respiration|photosynthesis|fermentation|digestion
+Photosynthesis makes…|glucose and oxygen|carbon dioxide and water|only water|only oxygen
+Which gas do plants take in?|carbon dioxide|oxygen|nitrogen|methane`);
+X('sc-eco',2,8,`A community of living things and their environment is an…|ecosystem|organism|habitat|species
+Where an animal lives is its…|habitat|niche|food chain|biome
+A hawk eating a mouse is an example of…|predator and prey|decomposition|photosynthesis|pollination
+Which is at the start of most food chains?|plants|hawks|wolves|bears
+A food web shows…|many connected food chains|one animal|one plant|the weather
+Which is a producer?|grass|rabbit|wolf|mushroom
+Which is a primary consumer?|rabbit|wolf|grass|hawk
+Which is a decomposer?|mushroom|cow|tree|deer
+Which biome is hot and dry?|desert|tundra|rainforest|taiga
+Which biome is cold with no trees?|tundra|rainforest|desert|savanna
+Which biome has the most species?|rainforest|desert|tundra|taiga
+Which biome has grasses and large herds in Africa?|savanna|taiga|tundra|ocean
+Animals that move to warmer places for winter...|migrate|hibernate|evolve|decay
+Animals that sleep through winter...|hibernate|migrate|swim|evaporate
+When a species no longer exists it is…|extinct|endangered|rare|migrating
+A species with few left is…|endangered|extinct|common|invasive
+A species that harms a new environment is…|invasive|native|extinct|a producer
+Camouflage helps an animal…|hide from predators|run faster|see better|find water
+The Sun is the original source of energy for…|almost all life|only plants|only fish|the Moon
+What do we call a living thing?|organism|mineral|rock|cloud`);
+X('sc-elec',2,9,`A complete path for electricity is a…|circuit|battery|switch|wire
+A material that lets electricity flow is a…|conductor|insulator|resistor|magnet
+A material that stops electricity is an…|insulator|conductor|magnet|wire
+Which is a conductor?|copper|rubber|plastic|wood
+Which is an insulator?|plastic|iron|copper|gold
+A switch is used to…|open or close a circuit|store energy|make light|measure heat
+A battery gives a circuit…|energy|water|air|paper
+A bulb lights up when the circuit is…|closed|open|broken|empty
+Static electricity is caused by…|buildup of charges|moving magnets|fire|water
+Like charges…|repel|attract|vanish|explode
+Opposite charges…|attract|repel|ignore|vanish
+Lightning is a big…|static discharge|magnet|battery|light bulb
+Which unit measures electric current?|ampere|volt|ohm|watt
+Which unit measures voltage?|volt|ampere|ohm|watt
+Which unit measures resistance?|ohm|volt|ampere|watt
+A magnet has two…|poles|centers|sides only|wires
+Opposite magnetic poles…|attract|repel|ignore|break
+Which can an electromagnet be made from?|wire coiled around iron with a battery|only rubber|only plastic|only glass
+Earth is like a giant…|magnet|battery|wire|bulb
+A compass needle points toward…|magnetic north|south|east|west`);
+X('sc-waves',3,10,`Sound travels as…|waves|bullets|beams of rock|dots
+Sound cannot travel through…|a vacuum|water|air|metal
+Sound travels fastest through…|solids|gases|a vacuum|liquids only
+The pitch of a sound depends on its…|frequency|color|taste|weight
+A louder sound has a greater…|amplitude|wavelength|color|speed only
+The distance between two wave crests is the…|wavelength|amplitude|frequency|period
+Number of waves per second is…|frequency|amplitude|wavelength|height
+Light travels faster than…|sound|nothing|radio waves|X-rays
+Which waves can we see?|visible light|radio waves|X-rays|infrared
+A mirror causes light to…|reflect|refract|vanish|slow down
+Bending of light when it enters water is…|refraction|reflection|absorption|echo
+Which color has the longest wavelength in visible light?|red|violet|blue|green
+Which color has the shortest wavelength in visible light?|violet|red|orange|yellow
+White light is made of…|all colors|no colors|only blue|only red
+An echo is…|reflected sound|new sound|refracted light|a wave of heat
+Radio waves, microwaves and X-rays are part of the…|electromagnetic spectrum|periodic table|food chain|water cycle
+Which wave type needs a medium?|sound|light|radio|X-ray
+A prism separates light into…|a spectrum|a shadow|an echo|sound
+Ultraviolet light can cause…|sunburn|echoes|thunder|rain
+Doppler effect is a change in…|frequency as a source moves|color of matter|mass|density`);
+X('sc-machines',2,7,`Which is a simple machine?|lever|computer|car|phone
+A ramp is also called an…|inclined plane|lever|pulley|wedge
+A seesaw is a…|lever|pulley|wedge|screw
+A knife blade is a…|wedge|lever|wheel|pulley
+A jar lid is a kind of…|screw|lever|wedge|pulley
+A flagpole rope uses a…|pulley|lever|screw|wedge
+A wheel and axle helps things…|roll|stick|melt|stop
+Simple machines make work…|easier|impossible|louder|colder
+Which of these is a lever?|crowbar|zipper|ladder|nail
+A nail is an example of a…|wedge|lever|pulley|wheel
+A bicycle wheel is a…|wheel and axle|screw|ramp|lever only
+A screw is an inclined plane wrapped around…|a cylinder|a cube|a sphere|a cone only
+The force that slows things that rub together is…|friction|gravity|magnetism|buoyancy
+Which makes less friction?|oil|sandpaper|gravel|carpet
+Which pulls objects toward Earth?|gravity|friction|magnetism|wind
+A force is a…|push or pull|color|sound|shape
+Work is done when a force moves something…|a distance|never|at rest|upside down
+Which tool is a pulley system used for?|lifting heavy loads|cutting wood|measuring|painting
+A wedge is two inclined planes put…|back to back|in a circle|apart|in a ring
+Machines change the size or direction of a…|force|color|mass|shape`);
+X('sc-method',1,10,`The first step of the scientific method is to…|ask a question|draw a conclusion|publish|buy supplies
+A testable guess is called a…|hypothesis|conclusion|result|theory
+The part of an experiment you change is the…|independent variable|dependent variable|control|constant
+The part you measure is the…|dependent variable|independent variable|control|constant
+A fair test changes…|only one variable|all variables|no variables|the title
+A control group is used to…|compare results|confuse|cut costs|save time
+An experiment should be…|repeated|done once|hidden|skipped
+Data is…|information collected|a guess|a hypothesis|a conclusion
+A conclusion tells…|what the data show|only the question|the title|the budget
+Which tool measures length?|ruler|scale|thermometer|beaker
+Which tool measures mass?|balance|ruler|stopwatch|thermometer
+Which tool measures volume of liquid?|graduated cylinder|ruler|scale|compass
+Which tool measures time?|stopwatch|ruler|balance|beaker
+Which tool measures temperature?|thermometer|ruler|balance|timer
+Which unit is used for length in science?|meter|liter|gram|second
+Which unit is used for mass in science?|gram|meter|liter|second
+A scientific theory is…|an explanation supported by lots of evidence|a guess|an opinion|a hypothesis only
+To avoid bias, scientists should…|use careful methods|ignore results|hide data|guess
+Observation using your senses is…|qualitative or quantitative data|a theory|a conclusion|a variable
+Which is a quantitative observation?|The plant is 12 cm tall.|The plant looks nice.|The plant smells good.|The plant is pretty.`);
+X('sc-climate',4,10,`Gases that trap heat in the atmosphere are…|greenhouse gases|noble gases|inert gases|rare gases
+Which is a greenhouse gas?|carbon dioxide|helium|argon|neon
+Burning fossil fuels releases…|carbon dioxide|only oxygen|only helium|only water
+Climate change means long-term changes in…|temperature and weather patterns|only daily weather|only tides|only moon phases
+Rising temperatures can cause sea levels to…|rise|fall|stay frozen|vanish
+Which can help reduce climate change?|using renewable energy|burning more coal|cutting forests|wasting energy
+The layer of the atmosphere with weather is the…|troposphere|stratosphere|mesosphere|thermosphere
+The ozone layer protects us from…|ultraviolet radiation|rain|wind|sound
+Which is a cause of global warming?|burning fossil fuels|planting trees|recycling|solar power
+Ice sheets and glaciers melt when…|temperatures rise|temperatures fall|the Moon rises|it snows less
+Deforestation means…|clearing forests|planting forests|burning gas|making clouds
+Which is a result of deforestation?|less carbon dioxide absorbed|more oxygen only|cooler planet|more ice
+What is the carbon cycle?|movement of carbon among air, plants, animals and soil|the water cycle|the rock cycle|the food chain
+Which source produces no greenhouse gases when running?|wind turbines|coal plants|gas plants|oil heaters
+A carbon footprint measures…|greenhouse gases we cause|shoe size|water used only|trees planted only
+Which transport emits the least per person?|biking|driving alone|flying|large trucks
+Which of these is a renewable source?|solar|oil|coal|natural gas
+El Niño is a…|warming of Pacific waters|volcanic eruption|solar eclipse|type of tornado
+The Paris Agreement aims to…|limit global warming|ban cars|end rain|ban forests
+Sea ice reflects sunlight, which is called…|albedo|erosion|drought|monsoon`);
+X('sc-tect',5,10,`Earth's crust is broken into…|tectonic plates|rings|spheres|sheets of ice
+Plates sliding past each other form a…|transform boundary|divergent boundary|convergent boundary|hot spot
+Plates moving apart form a…|divergent boundary|convergent boundary|transform boundary|mountain
+Plates colliding form a…|convergent boundary|divergent boundary|transform boundary|crack
+The San Andreas Fault is a…|transform boundary|divergent boundary|convergent boundary|hot spot
+Which can form where plates collide?|mountains|only deserts|only lakes|only islands
+The theory that continents move is called…|plate tectonics|photosynthesis|evolution|gravity
+The supercontinent that once existed was…|Pangaea|Gondwana only|Atlantis|Eurasia
+Who proposed continental drift?|Alfred Wegener|Isaac Newton|Charles Darwin|Galileo
+The point inside Earth where an earthquake starts is the…|focus|epicenter|crest|fault
+The spot on the surface above the focus is the…|epicenter|focus|crater|trench
+The Ring of Fire is around the…|Pacific Ocean|Atlantic Ocean|Indian Ocean|Arctic Ocean
+Seismic waves are measured with a…|seismograph|barometer|compass|telescope
+A deep ocean trench forms where…|one plate sinks under another|plates move apart|plates slide|nothing happens
+Magma that reaches the surface is called…|lava|ash|dust|water
+A tsunami is caused by…|an undersea earthquake|wind|the Moon only|rain
+The mid-ocean ridge forms at…|a divergent boundary|a convergent boundary|a transform boundary|a hot spot only
+Earth's mantle is…|hot, slowly flowing rock|liquid metal|frozen ice|air
+Hawaii formed over a…|hot spot|trench|fault line|glacier
+The Himalayas formed from…|a continental collision|a volcano only|a glacier|a river`);
+X('sc-evo',7,10,`Natural selection means organisms with helpful traits…|survive and reproduce more|always die|never change|are chosen by people
+Who wrote On the Origin of Species?|Charles Darwin|Gregor Mendel|Isaac Newton|Louis Pasteur
+A change in a species over many generations is…|evolution|migration|extinction|respiration
+Fossils are…|preserved remains of ancient life|new bones|rocks only|plants today
+Similar bone structures in different species show…|common ancestry|nothing|bad luck|random chance
+Adaptations are…|traits that help survival|diseases|habits only|fossils
+A random change in DNA is a…|mutation|adaptation|fossil|clone
+Which finches helped inspire Darwin?|Galápagos finches|Robins|Sparrows|Crows
+Variation within a population is needed for…|natural selection|extinction only|migration|cloning
+Selective breeding by humans is…|artificial selection|natural selection|mutation|cloning
+Antibiotic resistance in bacteria is an example of…|natural selection|extinction|cloning|migration
+Species that share a recent common ancestor are…|closely related|unrelated|identical|extinct
+Which evidence supports evolution?|fossils and DNA comparisons|folklore|rumors|opinions
+The "survival of the fittest" refers to…|best adapted organisms|strongest only|oldest|largest only
+Vestigial structures are…|reduced features from ancestors|new traits|diseases|fossils
+Geographic isolation can lead to…|new species|no change|only extinction|only cloning
+Homologous structures are similar due to…|shared ancestry|environment only|chance|cloning
+Analogous structures are similar due to…|similar function, not ancestry|shared ancestry|mutation|cloning
+The age of fossils can be estimated using…|radiometric dating|a ruler|a compass|a barometer
+A species is a group that can…|interbreed and produce fertile offspring|only live in water|only fly|only hunt`);
+X('sc-space2',5,10,`Which planet is closest to the Sun?|Mercury|Venus|Earth|Mars
+Which planet is called the Red Planet?|Mars|Venus|Jupiter|Saturn
+Which is the largest planet?|Jupiter|Saturn|Earth|Neptune
+Which planet has famous rings?|Saturn|Mars|Mercury|Earth
+Which planet is the hottest?|Venus|Mercury|Mars|Jupiter
+What is at the center of our solar system?|the Sun|Earth|Jupiter|the Moon
+Earth takes about how long to orbit the Sun?|365 days|30 days|7 days|24 hours
+Earth rotates once about every…|24 hours|365 days|30 days|7 days
+The Moon orbits Earth about every…|27 days|7 days|365 days|1 day
+Which phase shows the whole Moon lit?|full moon|new moon|crescent|quarter
+A solar eclipse happens when the…|Moon blocks the Sun|Earth blocks the Moon|Sun blocks the Moon|Mars blocks the Sun
+A lunar eclipse happens when the…|Earth's shadow falls on the Moon|Moon blocks the Sun|Sun explodes|Moon disappears
+Which are in the asteroid belt?|rocks between Mars and Jupiter|gas giants|dwarf planets only|moons
+A star's life can end as a…|white dwarf|planet|comet|asteroid
+Our galaxy is called the…|Milky Way|Andromeda|Orion|Sombrero
+A light-year measures…|distance|time|speed|mass
+The seasons are caused by Earth's…|tilted axis|distance from the Sun|rotation speed|moon phases
+Which is a dwarf planet?|Pluto|Mars|Venus|Neptune
+Comets have tails made of…|gas and dust|solid iron|water only|plasma only
+The first person on the Moon was…|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|John Glenn
+The first artificial satellite was…|Sputnik|Apollo|Voyager|Hubble
+Which telescope orbits Earth and takes sharp images?|Hubble|Galileo|Kepler on the ground|Arecibo
+A black hole has gravity so strong that…|not even light can escape|it glows brightly|it is a planet|it is hollow`);
+X('sc-env',2,8,`Which can you do to save water?|turn off the tap while brushing|leave the hose running|take longer showers|water the sidewalk
+Recycling helps by…|reusing materials|making more trash|burning plastic|wasting energy
+The three R's are reduce, reuse and…|recycle|remove|replace|rebuild
+Which item can usually be recycled?|aluminum can|food scraps only|used tissues|broken mirror
+Which is composted?|fruit peels|plastic bags|glass|metal
+Litter harms…|animals and ecosystems|nothing|only people|only cars
+Air pollution can come from…|car exhaust|trees|clouds|rain
+Water pollution can harm…|fish and plants|rocks only|the Moon|the Sun
+Planting trees helps by…|cleaning the air|making smog|using plastic|making noise
+Which energy is cleaner?|solar|coal|oil|diesel
+Which bag is best for the environment?|reusable bag|single-use plastic bag|a new plastic bag each time|none of these
+Which is a natural resource?|water|plastic toy|cell phone|car
+Conservation means…|protecting resources|using more resources|wasting|polluting
+An endangered species needs…|protection|hunting|pollution|less space
+A landfill is where…|trash is buried|water is cleaned|food grows|trees are planted
+Which is a way to reuse?|use a jar as a vase|throw it away|burn it|bury it
+Smog is…|polluted air|clean air|fog only|a type of cloud
+Which saves electricity?|turning off lights|leaving TVs on|opening the fridge|using more bulbs
+Wetlands help by…|cleaning water and stopping floods|making smog|causing drought|building cities
+Which choice produces less waste?|buying less packaging|buying more packaging|using throwaways|littering`);
+/* ===== Physics ===== */
+X('ph-basic',0,4,`Which is a push?|opening a door by pressing|pulling a rope|picking up a pencil|hugging a pillow
+Which is a pull?|pulling a wagon|kicking a ball|pushing a swing|pressing a button
+A ball rolling on grass slows because of…|friction|magnets|light|sound
+Which is heavier?|a bowling ball|a balloon|a feather|a leaf
+What pulls things down to the ground?|gravity|wind|water|light
+A magnet can pull…|a paper clip|a pencil|a sock|a leaf
+A swing moves back and forth because of…|forces|only light|only sound|colors
+To make a toy car go faster, you…|push it harder|do nothing|pull it back|hold it
+Which is faster?|a race car|a snail|a turtle|a worm
+What happens to a ball thrown up?|it comes back down|it stays up|it floats forever|it disappears
+Which makes sound?|a drum being hit|a book on a shelf|a quiet room|a sleeping cat
+Which makes light?|the Sun|a rock|a book|a chair
+Which is a shadow made by?|blocking light|bright sound|heat|wind
+A flashlight needs…|a battery|water|sand|wind
+Heat can make ice…|melt|grow|freeze more|vanish into rock
+Which object floats?|a wooden block|a coin|a rock|a key
+Which sinks in water?|a stone|a leaf|a cork|a feather
+Wheels help things…|roll|melt|grow|freeze
+A ramp helps you…|move things up more easily|stop things|make sound|make light
+Rubbing your hands together makes them…|warm|cold|wet|heavy`);
+X('ph-forces',3,8,`Newton's first law is about…|inertia|energy|waves|heat
+An object at rest stays at rest unless acted on by…|a force|nothing|time|color
+Force equals mass times…|acceleration|speed|time|distance
+The unit of force is the…|newton|joule|watt|volt
+If you double the force on an object, its acceleration…|doubles|halves|is unchanged|stops
+If you double the mass with the same force, acceleration…|halves|doubles|is unchanged|stops
+Action and reaction forces are…|equal and opposite|equal and same direction|unequal|unrelated
+A rocket moves up because of…|Newton's third law|only gravity|friction|magnetism
+Weight is…|the force of gravity on an object|the amount of matter|the volume|the speed
+Mass is…|the amount of matter|the force of gravity|speed|volume
+An astronaut's mass on the Moon compared to Earth is…|the same|greater|less|zero
+An astronaut's weight on the Moon compared to Earth is…|less|greater|the same|zero
+Terminal velocity happens when…|air resistance equals weight|an object stops|gravity ends|speed doubles
+Balanced forces cause…|no change in motion|acceleration|spinning|falling
+Unbalanced forces cause…|a change in motion|no change in motion|only heat|only sound
+Friction acts…|opposite to motion|in the same direction as motion|upward|nowhere
+The force that keeps planets orbiting the Sun is…|gravity|friction|magnetism|buoyancy
+Free fall acceleration on Earth is about…|9.8 m/s²|1 m/s²|98 m/s²|0 m/s²
+Momentum equals mass times…|velocity|acceleration|time|force
+A bigger object moving at the same speed has more…|momentum|friction only|speed|color`);
+X('ph-light',2,8,`Light travels in…|straight lines|circles|zigzags|waves of water
+The speed of light is about…|300,000 km per second|300 km per second|3,000 km per second|30 km per second
+A mirror makes light…|reflect|bend|stop|disappear
+A lens bends light. This is…|refraction|reflection|absorption|echo
+A convex lens makes light…|converge|diverge|vanish|reflect
+A concave lens makes light…|diverge|converge|reflect|stop
+Which is a transparent material?|clear glass|wood|metal|cardboard
+Which is an opaque material?|wood|clear glass|air|clear plastic
+Which is translucent?|frosted glass|metal|brick|wood
+A rainbow forms when sunlight is…|refracted and reflected in raindrops|frozen|stopped|silenced
+Primary colors of light are…|red, green, blue|red, yellow, blue|black and white|orange, purple, green
+Which color do we see for a red apple?|red light is reflected|all light is absorbed|blue is reflected|green is reflected
+A black object…|absorbs most light|reflects all light|emits light|is transparent
+A white object…|reflects most light|absorbs all light|is transparent|emits light
+A shadow is bigger when the object is…|closer to the light|farther from the light|invisible|silent
+The Moon shines by…|reflecting sunlight|making its own light|burning|glowing from inside
+An echo is a…|reflected sound|reflected light|refracted light|new sound
+Sound is made by…|vibrations|colors|heat|shadows
+Sound is faster in…|solids than gases|gases than solids|a vacuum than air|empty space
+Pitch is how…|high or low a sound is|loud a sound is|long a sound is|far a sound is`);
+X('ph-thermo',3,10,`Heat flows from…|hot to cold|cold to hot|low to high pressure|nowhere
+Temperature measures…|average kinetic energy of particles|total energy|mass|volume
+Heat moving through direct contact is…|conduction|convection|radiation|evaporation
+Heat moving through fluids is…|convection|conduction|radiation|friction
+Heat moving by waves is…|radiation|conduction|convection|friction
+The Sun warms Earth by…|radiation|conduction|convection|friction
+Absolute zero is…|0 Kelvin|0 Celsius|100 Celsius|-100 Kelvin
+Water freezes at what Kelvin temperature?|273 K|0 K|100 K|373 K
+Water boils at what Kelvin temperature?|373 K|273 K|100 K|0 K
+Specific heat is the energy to heat…|1 gram by 1 degree|1 liter by 10 degrees|a room|ice only
+Water has a high…|specific heat|density|friction|speed
+Which law says energy is conserved?|first law of thermodynamics|second law|zeroth law|third law
+The second law says entropy tends to…|increase|decrease|vanish|stay at zero
+Heat engines convert heat into…|work|only cold|only light|nothing
+A good insulator…|slows heat flow|speeds heat flow|makes heat|makes cold
+Metals feel colder because they…|conduct heat away quickly|are colder|hold heat|are heavier
+A thermos reduces heat transfer by having a…|vacuum layer|metal skin only|big handle|dark color
+Celsius to Kelvin: add…|273|100|32|9
+Fahrenheit freezing point of water is…|32|0|100|212
+Fahrenheit boiling point of water is…|212|100|0|32`);
+X('ph-modern',6,10,`The nucleus contains…|protons and neutrons|electrons|photons|quarks only
+Einstein's famous equation is…|E = mc²|F = ma|V = IR|P = mv
+Light is made of particles called…|photons|electrons|neutrons|protons
+The photoelectric effect supports that light is…|made of particles (photons)|only a wave|only sound|only heat
+Radioactive decay is the…|breakdown of unstable nuclei|splitting of cells|burning of fuel|freezing of water
+Half-life is the time for…|half the atoms to decay|all atoms to decay|a doubling|a freeze
+Alpha particles are…|helium nuclei|electrons|photons|neutrons
+Beta particles are…|electrons or positrons|helium nuclei|photons|protons
+Gamma rays are…|high energy photons|particles of matter|helium nuclei|electrons
+Nuclear fission is…|splitting a nucleus|joining nuclei|a chemical reaction|an explosion of gas
+Nuclear fusion powers…|the Sun|coal plants|windmills|cars
+Who discovered the electron?|J.J. Thomson|Marie Curie|Niels Bohr|Albert Einstein
+Who discovered radioactivity?|Henri Becquerel|Isaac Newton|Galileo|Michael Faraday
+Who developed the nuclear atom model?|Ernest Rutherford|John Dalton|Isaac Newton|Edwin Hubble
+The uncertainty principle was stated by…|Werner Heisenberg|Albert Einstein|Niels Bohr|Max Planck
+The theory of relativity was developed by…|Albert Einstein|Isaac Newton|Marie Curie|Galileo
+Time passes more slowly for objects moving near…|the speed of light|zero speed|the speed of sound|a standstill
+Which particle has no electric charge?|neutron|proton|electron|positron
+The smallest unit of light energy is…|a photon|an atom|a cell|a molecule
+The Big Bang theory describes the origin of the…|universe|Earth only|Moon only|Sun only`);
+X('ph-units',4,10,`The SI unit of length is…|meter|foot|inch|mile
+The SI unit of mass is…|kilogram|pound|ounce|gram
+The SI unit of time is…|second|minute|hour|day
+The SI unit of force is…|newton|joule|watt|pascal
+The SI unit of energy is…|joule|newton|watt|pascal
+The SI unit of power is…|watt|joule|newton|volt
+The SI unit of pressure is…|pascal|newton|joule|watt
+The SI unit of frequency is…|hertz|watt|volt|newton
+The SI unit of electric charge is…|coulomb|ampere|volt|ohm
+The SI unit of temperature is…|kelvin|celsius|fahrenheit|degree
+The prefix "kilo" means…|1000|100|10|0.001
+The prefix "milli" means…|one thousandth|one hundredth|one thousand|one million
+The prefix "centi" means…|one hundredth|one thousandth|one hundred|one million
+The prefix "mega" means…|one million|one thousand|one billion|one hundredth
+Speed is measured in…|meters per second|meters|seconds|newtons
+Acceleration is measured in…|meters per second squared|meters per second|newtons|joules
+Density is measured in…|kg per cubic meter|kg|m/s|N
+1 kilometer is how many meters?|1000|100|10|10000
+1 hour is how many seconds?|3600|60|360|6000
+A vector has…|magnitude and direction|only magnitude|only direction|no value`);
+X('ph-famous',5,10,`Who discovered the laws of motion and gravity?|Isaac Newton|Albert Einstein|Galileo Galilei|Nikola Tesla
+Who built an early telescope to see moons of Jupiter?|Galileo Galilei|Isaac Newton|Johannes Kepler|Marie Curie
+Who discovered electromagnetic induction?|Michael Faraday|Thomas Edison|Nikola Tesla|James Maxwell
+Who developed the theory of relativity?|Albert Einstein|Niels Bohr|Marie Curie|Max Planck
+Who was the first woman to win a Nobel Prize?|Marie Curie|Rosalind Franklin|Ada Lovelace|Jane Goodall
+Who unified electricity, magnetism and light?|James Clerk Maxwell|Isaac Newton|Ernest Rutherford|Michael Faraday
+Who showed planets move in ellipses?|Johannes Kepler|Isaac Newton|Aristotle|Albert Einstein
+Who developed the quantum idea that energy comes in packets?|Max Planck|Isaac Newton|Galileo|Aristotle
+Who proposed an early model of the hydrogen atom with energy levels?|Niels Bohr|Isaac Newton|Marie Curie|James Watt
+Who is known for the alternating current system?|Nikola Tesla|Benjamin Franklin|Isaac Newton|Alexander Bell
+Who invented the practical light bulb?|Thomas Edison|Isaac Newton|Albert Einstein|Alexander Bell
+Who flew the first controlled airplane with his brother?|Orville Wright|Charles Lindbergh|Neil Armstrong|Amelia Earhart
+Who discovered X-rays?|Wilhelm Röntgen|Marie Curie|Isaac Newton|Thomas Edison
+Who proved the Earth orbits the Sun with a famous book in 1543?|Nicolaus Copernicus|Aristotle|Ptolemy|Newton
+Who discovered that lightning is electricity (famous kite story)?|Benjamin Franklin|Thomas Edison|Isaac Newton|Galileo
+Who measured the charge of the electron with an oil drop experiment?|Robert Millikan|Marie Curie|Albert Einstein|Niels Bohr
+Who is the famous physicist known for work on black holes and a wheelchair?|Stephen Hawking|Albert Einstein|Carl Sagan|Isaac Newton
+Who discovered that heavy and light objects fall at the same rate (legend of Pisa)?|Galileo Galilei|Aristotle|Isaac Newton|Archimedes
+Who is credited with "Eureka!" and buoyancy?|Archimedes|Aristotle|Plato|Euclid
+Who discovered radium and polonium?|Marie Curie|Isaac Newton|Albert Einstein|Niels Bohr`);
+/* ===== Human Biology ===== */
+X('hb-parts',0,1,`Which part do you use to see?|eyes|ears|nose|toes
+Which part do you use to hear?|ears|eyes|nose|knees
+Which part do you use to smell?|nose|eyes|ears|feet
+Which part do you use to taste?|tongue|nose|hand|elbow
+Which part helps you walk?|legs|ears|nose|chin
+Which part do you use to wave?|hand|foot|nose|knee
+Which part holds up your head?|neck|knee|toe|elbow
+How many eyes do you have?|2|1|3|4
+How many ears do you have?|2|1|3|4
+How many fingers are on one hand?|5|4|6|10
+How many toes are on both feet?|10|5|8|20
+Which part bends in the middle of your arm?|elbow|knee|ankle|wrist
+Which part bends in the middle of your leg?|knee|elbow|wrist|shoulder
+Which part is in your mouth and helps you chew?|teeth|ears|elbow|nose
+Which part do you use to chew food?|teeth|hair|nails|eyes
+Which part is on top of your head?|hair|toes|knees|elbows
+Which part helps you smile?|mouth|ear|toe|elbow`);
+X('hb-senses',0,3,`Which sense uses your skin?|touch|taste|smell|sight
+You smell a flower with your…|nose|ears|eyes|hands
+You hear a bell with your…|ears|eyes|nose|tongue
+You see a rainbow with your…|eyes|ears|nose|tongue
+Ice cream feels…|cold|hot|loud|bright
+A hot stove can hurt your…|sense of touch|sense of sight|sense of smell|sense of hearing
+Which taste is lemon?|sour|sweet|salty|bitter
+Which taste is sugar?|sweet|sour|salty|bitter
+Which taste is a pretzel?|salty|sweet|sour|bitter
+What do we use to feel hot and cold?|skin|ears|eyes|teeth
+Which sense helps you know a fire is nearby by its smoke?|smell|taste|touch only|none
+Which sense do you use to listen to music?|hearing|taste|touch|smell
+Which sense do you use to read?|sight|smell|taste|touch
+Which part of the body detects pain?|nerves|bones|hair|nails
+What do eyeglasses help with?|seeing|hearing|smelling|tasting`);
+X('hb-skel',1,8,`The bones of your skeleton…|support your body|make food|digest food|make blood only
+The skull protects the…|brain|heart|lungs|stomach
+The ribs protect the…|heart and lungs|brain|stomach only|legs
+The backbone is also called the…|spine|skull|femur|pelvis
+The longest bone is the…|femur|ulna|skull|rib
+Bones are connected at…|joints|veins|nerves|skin
+A hinge joint is found in the…|knee|shoulder|skull|hip
+A ball-and-socket joint is found in the…|shoulder|elbow|knee|finger
+Bones are made strong by…|calcium|sugar|salt|water
+Bone marrow makes…|blood cells|food|air|nerves
+How many bones are in a baby's body (about)?|300|206|100|50
+Babies have more bones because some later…|fuse together|vanish|turn to muscle|grow new
+Cartilage is…|flexible tissue in joints|a muscle|a vein|a tooth
+The kneecap is also called the…|patella|tibia|femur|ulna
+The collarbone is also called the…|clavicle|scapula|sternum|humerus
+The shoulder blade is the…|scapula|clavicle|sternum|femur
+The shin bone is the…|tibia|fibula|femur|patella
+Which bones form the forearm?|radius and ulna|tibia and fibula|femur and patella|humerus only
+Which is the smallest bone, found in the ear?|stapes|femur|tibia|rib
+How many bones are in a human hand (about)?|27|10|50|5`);
+X('hb-digest',1,8,`Digestion starts in the…|mouth|stomach|intestine|liver
+Chewing food is called…|mastication|absorption|excretion|circulation
+Saliva helps…|start breaking down food|pump blood|filter blood|make bones
+The stomach makes…|acid|blood|bone|hair
+The liver makes…|bile|saliva|insulin|acid
+Bile helps digest…|fats|proteins|sugars only|water
+The pancreas makes…|digestive enzymes and insulin|bile|saliva|blood
+The small intestine is about how long?|6 meters|1 meter|0.5 meters|60 meters
+Nutrients are absorbed in the…|small intestine|stomach|large intestine|mouth
+Water is absorbed mostly in the…|large intestine|stomach|esophagus|liver
+Which organ stores bile?|gallbladder|stomach|liver only|pancreas
+Which carries food to the stomach?|esophagus|trachea|artery|vein
+Wave-like muscle movement in the gut is called…|peristalsis|respiration|circulation|reflex
+Villi are tiny finger-like parts that…|absorb nutrients|chew|pump|filter blood
+Fiber helps…|digestion|breathing|vision|hearing
+Carbohydrates are your body's main…|energy source|bone material|blood type|vitamin
+Proteins are broken into…|amino acids|sugars|fatty acids|vitamins
+Fats are broken into…|fatty acids and glycerol|amino acids|sugars|minerals
+Which organ do we use to swallow food?|throat|lungs|kidneys|liver
+Waste leaves the body from the…|rectum|stomach|small intestine|liver`);
+X('hb-circ',1,8,`Which vessel carries blood away from the heart?|artery|vein|capillary|nerve
+Which vessel carries blood to the heart?|vein|artery|capillary|nerve
+Tiny vessels where oxygen is exchanged are…|capillaries|arteries|veins|nerves
+The heart has how many chambers?|4|2|3|5
+The upper heart chambers are…|atria|ventricles|valves|arteries
+The lower heart chambers are…|ventricles|atria|valves|veins
+Which side of the heart pumps blood to the body?|left|right|both equal|neither
+Blood is pumped to the lungs by the…|right ventricle|left ventricle|left atrium|aorta
+The largest artery is the…|aorta|vena cava|pulmonary vein|carotid
+Blood with oxygen is…|bright red|dark blue|clear|green
+Which blood part helps clotting?|platelets|red cells|white cells|plasma
+Which blood part is liquid?|plasma|platelets|red cells|white cells
+A normal resting heart rate for adults is about…|60 to 100 beats per minute|10 to 20|200 to 300|1 to 5
+Blood pressure is measured with a…|sphygmomanometer|thermometer|stethoscope only|ruler
+A stethoscope is used to listen to…|heart and lungs|stomach acid|bones|brain waves
+Which blood type is the universal donor?|O negative|AB positive|A positive|B positive
+Heart valves keep blood flowing…|one direction|backward|in circles only|nowhere
+The pulmonary circulation carries blood…|to and from the lungs|to the brain only|to the legs only|to the skin only
+Exercise makes the heart…|stronger|weaker|smaller|stop
+Where are red blood cells made?|bone marrow|liver|heart|lungs`);
+X('hb-nerve',2,10,`The control center of the nervous system is the…|brain|heart|liver|lungs
+The spinal cord runs through the…|spine|skull|ribs|pelvis
+A nerve cell is called a…|neuron|nephron|osteon|alveolus
+Messages in neurons are…|electrical signals|sound waves|light rays|water
+An automatic quick response is a…|reflex|habit|memory|dream
+Which brain part controls balance?|cerebellum|cerebrum|brain stem|cortex only
+Which brain part handles thinking and memory?|cerebrum|cerebellum|brain stem|spinal cord
+Which brain part controls breathing and heartbeat?|brain stem|cerebrum|cerebellum|cortex
+The brain has how many halves?|2|1|3|4
+Neurons pass messages across a…|synapse|vein|valve|bone
+Chemicals that carry messages across synapses are…|neurotransmitters|hormones|enzymes|vitamins
+Sensory neurons carry messages…|to the brain|from the brain|only to muscles|nowhere
+Motor neurons carry messages…|to muscles|to the brain|to the eyes only|nowhere
+The myelin sheath makes signals…|faster|slower|stop|louder
+Which lobe handles vision?|occipital|frontal|temporal|parietal
+Which lobe handles hearing?|temporal|occipital|parietal|frontal
+Which lobe handles planning and decisions?|frontal|occipital|temporal|cerebellar
+The peripheral nervous system includes…|nerves outside the brain and spinal cord|only the brain|only the heart|only bones
+The "fight or flight" response is part of the…|sympathetic nervous system|digestive system|skeletal system|immune system
+The protective fluid around the brain is…|cerebrospinal fluid|blood|saliva|bile`);
+X('hb-immune',1,10,`Germs that cause disease are called…|pathogens|nutrients|hormones|enzymes
+Which is a pathogen?|virus|vitamin|mineral|muscle
+Washing hands helps stop…|germs spreading|bones growing|hair growing|eyes seeing
+Skin is a…|barrier against germs|source of germs|part of the heart|bone
+White blood cells…|fight infection|carry oxygen|clot blood|make bones
+Vaccines help the body…|prepare to fight a germ|become sick|grow taller|digest food
+Antibodies are made by…|the immune system|the stomach|the bones|the lungs
+Fever is…|a raised body temperature|a low temperature|a rash|a cough
+Antibiotics work against…|bacteria|viruses|both always|fungi only
+Which is caused by a virus?|the flu|strep throat|food poisoning only|a broken bone
+Which is caused by bacteria?|strep throat|the flu|the common cold|measles
+An allergy is…|the immune system overreacting|a virus|a bone problem|a vitamin lack
+Mucus in your nose…|traps germs|digests food|makes blood|makes bones
+Inflammation is…|a body defense response|a bone|a hormone|a vitamin
+Herd immunity happens when…|most people are immune|everyone is sick|no one is immune|germs disappear
+T cells are a type of…|white blood cell|red blood cell|platelet|bone cell
+Which can spread germs?|coughing without covering|washing hands|sleeping|eating fruit
+The lymph nodes help…|filter germs|pump blood|digest food|make bones
+Memory cells help the body…|respond faster next time|forget germs|make food|grow hair
+Covering a sneeze helps…|protect others|spread germs|dry the air|cool the room`);
+X('hb-health',0,8,`How much sleep do school-age kids need?|9 to 11 hours|2 hours|4 hours|15 hours
+Which drink is best for hydration?|water|soda|candy|syrup
+Which food is a fruit?|banana|rice|bread|milk
+Which food is a vegetable?|broccoli|apple|grape|orange
+Which helps strong bones?|milk|candy|soda|chips
+Which helps your heart stay strong?|exercise|sitting all day|skipping meals|skipping sleep
+Brushing teeth removes…|plaque|bones|muscle|skin
+You should brush your teeth about…|twice a day|once a week|once a month|never
+Sunscreen protects your…|skin|bones|teeth|hair color
+A balanced diet includes…|many food groups|only candy|only meat|no fruit
+Too much sugar can cause…|tooth decay|taller bones|faster eyesight|stronger hair
+Washing hands should take about…|20 seconds|2 seconds|1 second|5 seconds
+Which is a healthy snack?|carrot sticks|candy|chips only|soda
+Why do we exercise?|to keep the body strong|to get sick|to lose sleep|to make noise
+A helmet protects your…|head|knees|toes|hands only
+Which is a good habit?|eating breakfast|skipping meals|not washing|staying up all night
+Vitamin C is found in…|oranges|rocks|sand|plastic
+Protein is found in…|beans and eggs|candy|ice|sugar
+Fiber is found in…|whole grains|candy|soda|ice cream
+Stress can be reduced by…|talking, exercise and rest|skipping sleep|junk food|ignoring it`);
+X('hb-growth',5,10,`The hormone that controls blood sugar is…|insulin|adrenaline|estrogen|melatonin
+The gland that makes insulin is the…|pancreas|thyroid|pituitary|adrenal
+The "master gland" is the…|pituitary|thyroid|adrenal|pancreas
+Adrenaline is released during…|stress or danger|sleep|eating|reading
+Melatonin helps control…|sleep|growth|digestion|vision
+The thyroid controls…|metabolism|vision|hearing|balance
+Growth hormone is made by the…|pituitary gland|thyroid|pancreas|liver
+Puberty is triggered by…|hormones|vitamins|food only|exercise only
+Humans have how many chromosomes in a normal cell?|46|23|92|12
+Sex cells are called…|gametes|zygotes|embryos|tissues
+A fertilized egg is a…|zygote|gamete|tissue|embryo only after birth
+Testosterone is mainly produced in the…|testes|ovaries|thyroid|liver
+Estrogen is mainly produced in the…|ovaries|testes|thyroid|liver
+Which stage comes before birth?|embryo and fetus|adolescence|adulthood|childhood
+The umbilical cord connects the baby to the…|placenta|heart|lung|stomach
+A baby usually develops for about…|40 weeks|10 weeks|20 weeks|60 weeks
+Which hormone controls water balance in the kidneys?|ADH|insulin|estrogen|melatonin
+Cortisol is known as a…|stress hormone|growth hormone|sleep hormone|sex hormone
+Glands that release hormones into the blood are…|endocrine glands|exocrine glands|salivary glands|lymph nodes
+The adrenal glands sit on top of the…|kidneys|lungs|heart|stomach`);
+X('hb-cells',6,10,`Which organelle makes proteins?|ribosome|nucleus|vacuole|membrane
+Which organelle stores water in plant cells?|vacuole|nucleus|ribosome|Golgi
+The powerhouse of the cell is the…|mitochondria|nucleus|lysosome|ribosome
+Which organelle packages proteins?|Golgi apparatus|nucleus|mitochondria|chloroplast
+Which organelle digests waste?|lysosome|ribosome|nucleus|membrane
+The cell membrane is…|selectively permeable|rigid|solid|empty
+Mitosis results in…|two identical cells|four different cells|one cell|no cells
+Meiosis results in…|four sex cells|two identical cells|one cell|no cells
+DNA bases pair A with…|T|C|G|U
+DNA bases pair C with…|G|A|T|U
+RNA uses which base instead of T?|U|A|C|G
+The shape of DNA is a…|double helix|single helix|circle|triangle
+A gene is…|a section of DNA coding for a trait|a whole cell|a muscle|a bone
+Chromosomes are made of…|DNA and protein|only sugar|only fat|only water
+Humans have how many pairs of chromosomes?|23|46|12|92
+Stem cells can…|become many cell types|only become skin|only become bone|not divide
+Proteins are made from…|amino acids|sugars|fats|vitamins
+The process of making RNA from DNA is…|transcription|translation|replication|respiration
+The process of making protein from RNA is…|translation|transcription|replication|digestion
+The cell cycle includes…|interphase and mitosis|only mitosis|only meiosis|no phases`);
+X('hb-homeo',7,10,`Homeostasis is…|keeping internal conditions stable|growing taller|digesting food|making bones
+Normal body temperature is about…|37 degrees C|20 degrees C|50 degrees C|0 degrees C
+Sweating helps…|cool the body|warm the body|make bones|make blood
+Shivering helps…|warm the body|cool the body|digest food|make hormones
+Negative feedback…|reverses a change|amplifies a change|stops all changes|creates hormones
+Blood sugar is lowered by…|insulin|adrenaline|glucagon|melatonin
+Blood sugar is raised by…|glucagon|insulin|melatonin|calcium
+The organ that regulates water balance is the…|kidney|heart|liver|stomach
+The part of the brain controlling temperature is the…|hypothalamus|cerebellum|cortex|brain stem
+Dehydration is…|too little water|too much water|too much sugar|too much salt only
+Diabetes involves problems with…|insulin|bones|lungs|teeth
+The liver stores…|glycogen|bone|air|hair
+Which organ system removes carbon dioxide?|respiratory system|digestive system|skeletal system|endocrine system
+The pH of blood is about…|7.4|1|14|3
+Which organ system includes the skin, hair and nails?|integumentary|nervous|circulatory|digestive
+The urinary system includes…|kidneys and bladder|heart and lungs|liver and stomach|brain and spinal cord
+Which system moves blood?|circulatory|digestive|nervous|skeletal
+Which system includes muscles and tendons?|muscular|digestive|respiratory|endocrine
+Which system defends against germs?|immune|skeletal|digestive|endocrine
+Positive feedback example:|childbirth contractions|body temperature regulation|blood sugar regulation|water balance`);
+X('hb-anat',8,10,`Anterior means…|toward the front|toward the back|above|below
+Posterior means…|toward the back|toward the front|toward the middle|away from the middle
+Superior means…|above|below|front|back
+Inferior means…|below|above|front|back
+Medial means…|toward the midline|away from the midline|above|below
+Lateral means…|away from the midline|toward the midline|front|back
+Proximal means…|closer to the attachment point|farther from the attachment point|inside|outside
+Distal means…|farther from the attachment point|closer to the attachment point|inside|outside
+Superficial means…|near the surface|deep inside|in the front|in the back
+Deep means…|farther from the surface|near the surface|toward the front|toward the back
+The sagittal plane divides the body into…|left and right|front and back|top and bottom|inside and outside
+The frontal plane divides the body into…|front and back|left and right|top and bottom|inside and outside
+The transverse plane divides the body into…|top and bottom|left and right|front and back|inside and outside
+The thoracic cavity contains the…|heart and lungs|stomach|brain|bladder
+The cranial cavity contains the…|brain|heart|lungs|stomach
+The abdominopelvic cavity contains the…|digestive organs|brain|lungs|heart
+Dorsal means…|toward the back|toward the front|above|below
+Ventral means…|toward the belly|toward the back|above|below
+The wrist is ___ to the elbow.|distal|proximal|lateral|posterior
+The shoulder is ___ to the elbow.|proximal|distal|anterior|superficial`);
+/* ===== Electrical Engineering ===== */
+X('ee-basics',0,6,`Which is needed for a circuit to work?|a complete path|a gap|only a bulb|only a switch
+Which can light a bulb?|a battery|a pillow|a book|a rock
+Which is dangerous to touch?|a damaged wire|a book|a ball|a pillow
+Water and electricity are…|a dangerous mix|a safe mix|the same|helpful together
+Which is a conductor?|metal|wood|plastic|rubber
+Which is an insulator?|rubber|iron|copper|steel
+A switch can…|turn a circuit on and off|make electricity|make heat only|store water
+Which gives power to a flashlight?|batteries|water|paper|sand
+A wire carries…|electric current|water|air|sand
+Never put a fork in a…|wall socket|bowl|drawer|glass
+A plug goes into a…|socket|bulb|battery|switch
+Electricity can be made by…|a generator|a pillow|a rock|paper
+Lightning is a type of…|electricity|water|wind|sand
+A battery has a positive and…|negative end|neutral end|middle end|water end
+Which uses electricity?|a TV|a book|a spoon|a pillow
+The path electricity follows is a…|circuit|ladder|road|river
+A fuse protects a circuit by…|breaking if current is too high|making more power|storing power|cooling air
+A bulb glows because a thin wire inside…|gets hot|gets wet|gets cold|gets loud
+A solar panel makes electricity from…|sunlight|wind|rain|coal
+Electricity from a wall socket is…|stronger than a battery|weaker than a battery|the same as a battery|harmless`);
+X('ee-symbols',3,10,`The symbol with a zigzag line is a…|resistor|capacitor|diode|switch
+Two parallel lines in a schematic is a…|capacitor|resistor|diode|inductor
+A triangle with a bar is a…|diode|resistor|capacitor|transistor
+A coil symbol represents an…|inductor|resistor|capacitor|diode
+A circle with a lamp symbol inside is a…|light bulb|battery|switch|resistor
+A long and a short line is a…|battery|resistor|diode|fuse
+Which component stores charge?|capacitor|resistor|diode|fuse
+Which limits current?|resistor|capacitor|battery|wire
+Which allows current in one direction?|diode|resistor|capacitor|inductor
+Which can switch or amplify signals?|transistor|resistor|battery|wire
+Which stores energy in a magnetic field?|inductor|capacitor|resistor|diode
+What does an LED stand for?|light emitting diode|large electric device|low energy diode|light energy device
+Ground in a schematic is the…|reference point|power source|switch|bulb
+What does AC stand for?|alternating current|always connected|active circuit|amp current
+What does DC stand for?|direct current|double current|dynamic circuit|digital current
+Which component is variable resistance?|potentiometer|diode|fuse|battery
+Which part protects against overload?|fuse|resistor|capacitor|LED
+A transformer changes…|AC voltage|DC only|resistance|color
+An op-amp is used to…|amplify signals|store charge|limit current|make light
+A relay is…|an electrically operated switch|a battery|a capacitor|a bulb`);
+X('ee-semi',8,10,`Silicon is a…|semiconductor|conductor|insulator|gas
+Doping adds…|impurities|water|air|oil
+N-type semiconductors have extra…|electrons|holes|protons|neutrons
+P-type semiconductors have extra…|holes|electrons|protons|neutrons
+A p-n junction forms a…|diode|resistor|capacitor|inductor
+A transistor has how many terminals (BJT)?|3|2|4|5
+The three terminals of a BJT are…|base, collector, emitter|gate, anode, cathode|source, drain, base|plus, minus, ground
+The three terminals of a MOSFET are…|gate, drain, source|base, collector, emitter|anode, cathode, gate|plus, minus, ground
+LEDs emit light when…|current flows through them forward|they are cold|they are broken|they are reversed
+A diode blocks current in…|reverse bias|forward bias|both directions|neither
+A rectifier converts…|AC to DC|DC to AC|voltage to current|light to sound
+Which material is a common semiconductor besides silicon?|germanium|copper|aluminum|iron
+An integrated circuit (IC) is…|many components on one chip|a single resistor|a battery|a wire
+Moore's law observed that transistor counts…|double about every two years|stay the same|halve yearly|drop to zero
+A logic gate outputs…|1 or 0|any number|only 0|a sound
+A solar cell is a…|photovoltaic device|battery|resistor|capacitor
+Bandgap is the energy needed to…|free an electron to conduct|melt silicon|cool silicon|make a wire
+A thyristor is used for…|switching power|storing charge|making light|sensing heat
+Zener diodes are used for…|voltage regulation|storing charge|making sound|amplifying light
+A photodiode senses…|light|sound|heat|pressure`);
+X('ee-acdc',5,10,`Household outlets in the U.S. provide about…|120 V AC|12 V DC|5 V DC|1000 V AC
+The frequency of U.S. AC power is…|60 Hz|50 Hz|100 Hz|30 Hz
+The frequency of power in much of Europe is…|50 Hz|60 Hz|100 Hz|30 Hz
+Batteries provide…|DC|AC|both always|neither
+A transformer works with…|AC|DC only|neither|both always
+A step-up transformer…|increases voltage|decreases voltage|stops current|changes frequency only
+A step-down transformer…|decreases voltage|increases voltage|stops current|changes frequency only
+A rectifier changes…|AC to DC|DC to AC|volts to amps|watts to ohms
+An inverter changes…|DC to AC|AC to DC|volts to ohms|watts to amps
+Power lines use high voltage to…|reduce energy loss|increase loss|make it brighter|stop current
+RMS voltage is the…|effective value of AC|peak value|average of zero|DC equivalent|
+Peak voltage of a sine wave is…|about 1.414 times RMS|equal to RMS|half of RMS|double RMS
+AC changes direction…|periodically|never|once|randomly
+A phone charger converts AC to…|DC|AC|heat|light
+Which generator type makes AC?|alternator|battery|solar cell only|fuel cell
+Which current is used in electronics inside devices?|DC|AC|neither|both only
+Three-phase power is used for…|industry and power grids|AC batteries|toys|flashlights
+Who is associated with promoting AC power?|Nikola Tesla|Isaac Newton|Alexander Bell|Michael Faraday
+Who is associated with promoting early DC power?|Thomas Edison|Nikola Tesla|Alexander Volta|Michael Faraday
+A circuit breaker…|opens when current is too high|stores charge|makes AC|makes DC`);
+X('ee-tools',4,10,`A multimeter can measure…|voltage, current and resistance|only weight|only time|only length
+A soldering iron is used to…|join metal parts|cut wire|measure voltage|show waveforms
+An oscilloscope displays…|voltage over time|resistance only|weight|distance
+A breadboard is used to…|build circuits without soldering|cut wires|measure|solder
+Wire strippers are used to…|remove insulation|cut metal|measure current|show waveforms
+To measure voltage, a meter is placed…|in parallel|in series|anywhere|off the circuit
+To measure current, a meter is placed…|in series|in parallel|anywhere|off the circuit
+Before touching wires, you should…|turn the power off|leave it on|add water|run fast
+Safety goggles protect your…|eyes|ears|hands only|feet
+A function generator makes…|test signals|power|heat|light only
+A power supply provides…|adjustable voltage|only light|only heat|only sound
+Solder is usually made of…|tin and lead or tin alloys|plastic|wood|rubber
+Flux in soldering helps…|metal flow and bond|cool the metal|color the metal|cut the metal
+A schematic shows…|how a circuit is connected|the real size only|the price|the color only
+A resistor's color bands tell its…|resistance value|age|color only|power|
+Heat shrink tubing is used to…|insulate connections|cut wires|measure|solder
+A continuity test checks…|if a path is complete|battery color|resistor size|sound
+An ESD wrist strap protects components from…|static electricity|heat|water|light
+Probe tips on a multimeter are…|red and black|green and blue|yellow and white|pink and gray
+Black is normally used for…|ground or negative|positive|signal|power`);
+/* ===== Crime Investigation ===== */
+X('cr-detective',0,4,`A detective's job is to…|find out what happened|bake cakes|fix cars|grow plants
+Which tool helps see tiny things?|magnifying glass|spoon|crayon|ruler
+A footprint is a…|clue|toy|snack|song
+To solve a mystery, you…|gather clues|guess wildly|ignore evidence|hide
+Which helps you remember what you saw?|notes|noise|nothing|naps
+Detectives should be…|careful and honest|careless|rude|sleepy
+What do you do with a clue?|keep it safe|lose it|eat it|throw it
+A witness tells…|what they saw|jokes|riddles|lies
+When you find a clue, you should tell…|a trusted adult|nobody|a stranger|a pet
+Which is a good question?|Who was here?|What is for dessert?|Where is my toy?|Why is the sky green?
+A mystery is…|a puzzle to solve|a recipe|a toy|a snack
+Which sense do detectives use most?|sight|taste|only smell|none
+To compare two clues, you…|look at how they are alike and different|ignore them|hide them|break them
+Which helps solve a mystery?|asking questions|guessing|giving up|napping
+Fingerprints are left by…|fingers|knees|elbows|hair
+A clue can be a…|button|cloud|song|dream
+A detective keeps a…|notebook|toy box|snack box|bat
+Which is a fair way to solve a case?|look at all the clues|blame the first person|ignore clues|guess
+Footprints can show…|which way someone went|the weather only|the time of day|a song
+Who helps keep people safe?|police officers|only chefs|only artists|only farmers`);
+X('cr-scene',4,10,`Which is done first at a scene?|ensure safety|collect evidence|take photos|interview people
+Evidence bags are…|sealed and labeled|left open|colored randomly|thrown away
+A crime scene sketch includes…|measurements|only colors|jokes|songs
+Why are photos taken before moving things?|to record the original scene|to decorate|to waste time|to hide evidence
+Which tool picks up tiny fibers?|tweezers|a hammer|a drill|a spoon
+Which powder reveals fingerprints?|fingerprint powder|flour|chalk only|sugar
+Biological evidence like blood should be…|handled with protective gear|touched with bare hands|thrown away|washed
+Wet evidence should be…|air-dried before packaging|sealed wet|boiled|frozen in plastic only
+Paper bags are used for…|items that need to breathe|liquids|metal only|nothing
+Chain of custody records…|who handled evidence and when|the weather|the price|the colors
+If the chain of custody is broken, evidence may be…|questioned in court|stronger|perfect|free
+Who has the authority to enter a scene?|authorized personnel|any visitor|reporters|neighbors
+A perimeter is…|the boundary around a scene|a weapon|a fingerprint|a witness
+A scale ruler in a photo shows…|the size of an object|the color|the time|the weather
+Evidence markers are…|numbered placards|weapons|fingerprints|witnesses
+A systematic search pattern ensures…|nothing is missed|speed only|chaos|confusion
+A grid search divides the scene into…|squares|circles only|lines only|triangles only
+Contamination can happen when…|evidence is mishandled|evidence is sealed|gloves are used|a scene is protected
+Notes at a scene should be…|detailed and accurate|short and vague|funny|secret
+Evidence is usually collected from…|most fragile to most durable|biggest to smallest only|any order|loudest first`);
+X('cr-forensic',4,10,`Which fingerprint pattern has circular ridges?|whorl|loop|arch|plain
+The most common fingerprint pattern is the…|loop|whorl|arch|tented arch
+Identical twins have…|different fingerprints|the same fingerprints|no fingerprints|the same DNA and fingerprints
+DNA can be found in…|hair roots and saliva|only blood|only bone|nothing
+Who is called the father of forensic science?|Edmond Locard|Isaac Newton|Louis Pasteur|Charles Darwin
+A blood spatter analyst studies…|blood patterns|fingerprints|footprints|documents
+Rigor mortis is…|stiffening after death|a type of poison|a fingerprint pattern|a DNA test
+Forensic odontology uses…|teeth|bones|fabrics|paint
+Which evidence class is a fiber?|trace evidence|testimonial|digital|circumstantial
+A latent print is…|hidden until developed|always visible|a photograph|a drawing
+A patent print is…|visible to the eye|hidden|a photo|invisible
+A plastic print is…|a 3D impression|a flat photo|a smudge|a fingerprint on paper
+Which test detects blood at a scene?|luminol|litmus|iodine|vinegar
+Questioned documents analysts study…|handwriting|footprints|bullets|insects
+Tire tracks are…|impression evidence|digital evidence|biological evidence|testimony
+Shoe prints can show…|shoe size and wear patterns|only color|only the weather|a song
+A bullet's rifling marks help identify…|the firearm|the shooter's name|the weather|the time
+A toxicology screen detects…|drugs and poisons|bones|hair color|fingerprints
+CODIS is a database of…|DNA profiles|fingerprints only|license plates|photos
+AFIS is a database of…|fingerprints|DNA|footprints|handwriting`);
+X('cr-digital',5,10,`A strong password is…|long and unique|short and common|your birthday|the word "password"
+A VPN helps…|protect online privacy|speed up TV|print files|charge phones
+Malware means…|harmful software|helpful software|a game|a printer
+Ransomware…|locks files until payment|cleans disks|speeds computers|backs up data
+A firewall…|blocks unwanted network traffic|speeds up the screen|makes sound|prints
+Social engineering tricks…|people|machines only|printers|cables
+Phishing messages often…|create urgency|offer calm advice|are always honest|are handwritten
+Which URL is safer?|https://|http://|ftp://|none
+HTTPS means the connection is…|encrypted|always free|slow|public only
+Encryption…|scrambles data to protect it|deletes data|copies data|prints data
+Two-factor authentication uses…|two proofs of identity|two passwords only|no password|a photo only
+A digital footprint is…|data you leave online|a shoe print|a file on paper|a CPU
+Cyberbullying is…|harassment online|cleaning data|an update|a game
+You should keep software…|updated|old|unplugged|unchecked
+A backup helps you…|recover lost data|speed up WiFi|cool the computer|clean the screen
+Which is personal information to protect?|your home address|the weather|a joke|a song
+Metadata of a photo can reveal…|when and where it was taken|only its color|the author's lunch|nothing
+Digital evidence must be…|preserved without changes|edited|deleted|ignored
+A write blocker prevents…|changes to the original drive|printing|charging|copying
+An IP address identifies a…|device on a network|a person's name|a file|a password`);
+X('cr-law',5,10,`The court that handles the most serious cases is…|the Supreme Court at the top|a traffic court|a school board|a city council
+A person who brings charges in a criminal case is the…|prosecutor|defendant|witness|bailiff
+A defense attorney…|represents the accused|prosecutes|judges|guards
+A grand jury decides…|whether to indict|guilt or innocence|punishment|appeals
+An indictment is…|a formal charge|a verdict|a sentence|an appeal
+A verdict is…|the jury's decision|a sentence|a charge|a warrant
+A sentence is…|the punishment|the verdict|the charge|the trial
+Bail is…|money to be released before trial|a punishment|a verdict|a lawyer's fee
+An appeal asks a higher court to…|review a decision|start a trial|arrest|investigate
+The Fifth Amendment protects against…|self-incrimination|slavery|unreasonable searches|quartering soldiers
+The Eighth Amendment prohibits…|cruel and unusual punishment|free speech|unreasonable search|slavery
+The Fourteenth Amendment guarantees…|equal protection and due process|right to bear arms|freedom of religion|free press
+Due process means…|fair legal procedures|quick trials|no trials|harsh punishments
+A minor crime like jaywalking is an…|infraction|felony|treason|murder
+Theft is…|taking someone's property|a verbal insult|a contract|a warrant
+Perjury is…|lying under oath|stealing|speeding|trespassing
+A subpoena is…|an order to appear or provide evidence|a verdict|a bail|a plea
+A plea of "not guilty" means the defendant…|denies the charge|admits it|has no lawyer|is released
+Double jeopardy means…|no second trial for the same crime|two lawyers|double punishment|two judges
+The standard of proof in civil cases is…|preponderance of the evidence|beyond a reasonable doubt|a hunch|a rumor`);
+X('cr-ethics',6,10,`Which is an example of bias?|ignoring evidence that does not fit|checking all facts|taking notes|asking questions
+A fair investigator…|follows the evidence|picks a favorite|ignores facts|speeds through
+Tunnel vision means…|focusing on one suspect too early|seeing everything|ignoring a scene|using a flashlight
+Informed consent means…|agreeing after knowing the facts|forced agreement|silent agreement|guessing
+Confidentiality means…|keeping sensitive information private|telling everyone|selling data|deleting data
+Racial profiling is…|unfair targeting based on race|careful evidence use|fair policing|a legal tool
+Planting evidence is…|illegal and unethical|a normal practice|required|helpful
+The "Innocence Project" works to…|free the wrongly convicted using DNA|catch criminals|train police|write laws
+Wrongful convictions can result from…|mistaken eyewitness identification|DNA tests only|good evidence|fair trials
+Cognitive bias can affect…|how evidence is interpreted|only the weather|only the paperwork|only cameras
+Whistleblowers report…|wrongdoing|good news|sports scores|weather
+Conflict of interest happens when…|personal interests affect duty|duties are clear|tasks are shared|reports are filed
+Police must protect everyone's…|rights|opinions only|wallets|cars
+An honest report includes…|all relevant facts|only helpful facts|rumors|guesses
+When a mistake is found in a report, the investigator should…|correct it and disclose|hide it|ignore it|delete the file
+Which is a good interview practice?|ask open-ended questions|ask leading questions|threaten|interrupt
+Evidence should be judged by…|its reliability|who found it|how exciting it is|the headline
+The presumption of innocence means…|the state must prove guilt|the accused must prove innocence|guilt is assumed|no trial is needed
+Ethical forensic scientists…|report results honestly|change results to fit|ignore errors|hide data
+Respect for victims means…|treating them with dignity|ignoring them|blaming them|sharing their private details|`);
+X('cr-famous',3,10,`Who created the "Auguste Dupin" detective?|Edgar Allan Poe|Arthur Conan Doyle|Agatha Christie|Mark Twain
+Who wrote "Murder on the Orient Express"?|Agatha Christie|Arthur Conan Doyle|Edgar Allan Poe|Dorothy Sayers
+Sherlock Holmes lived at…|221B Baker Street|10 Downing Street|1600 Pennsylvania Avenue|42 Wallaby Way
+Dr. Watson is…|Holmes's friend and assistant|a villain|a judge|a policeman only
+Who is the young detective in "The Case of the…" books by Donald Sobol?|Encyclopedia Brown|Nancy Drew|Harry Potter|Hardy Boys
+Nancy Drew is…|a teen detective in books|a real police chief|a lawyer|a doctor
+The Hardy Boys are…|brother detectives|twin judges|police chiefs|scientists
+Who founded the Pinkerton detective agency?|Allan Pinkerton|Sherlock Holmes|Edgar Hoover|Isaac Newton
+Who led the FBI for decades starting in 1924?|J. Edgar Hoover|Allan Pinkerton|Eliot Ness|Wyatt Earp
+Which agency is the U.S. federal police?|FBI|CIA|NASA|NOAA
+Interpol is an…|international police organization|school|bank|hospital
+Scotland Yard is the headquarters of…|London's Metropolitan Police|the FBI|the CIA|Interpol
+Who solved cases in "The Maltese Falcon" (Dashiell Hammett)?|Sam Spade|Hercule Poirot|Miss Marple|Philip Marlowe
+Miss Marple was created by…|Agatha Christie|Arthur Conan Doyle|Raymond Chandler|Edgar Allan Poe
+Who developed the first modern police force in London (1829)?|Sir Robert Peel|Isaac Newton|Winston Churchill|King George
+Why are British police called "bobbies"?|after Sir Robert Peel|after a dog|after a detective|after a street
+Which scientist first used fingerprints systematically in 1892?|Francis Galton|Isaac Newton|Alexander Bell|Louis Pasteur
+Henry Faulds and William Herschel studied…|fingerprints|bullets|DNA|handwriting
+CSI stands for…|crime scene investigation|crime science institute|city safety inspector|case solving item
+Dr. Henry Lee is known as a famous…|forensic scientist|president|astronaut|chef`);
+
+/* ===== EXTRA QUESTIONS 3: Social studies, AP U.S. History, Geography ===== */
+X('ss-community',0,3,`A community is a place where people…|live, work and play together|sleep only|never meet|live alone
+Who helps put out fires?|firefighters|bakers|teachers|bus drivers
+Who helps keep us safe in the community?|police officers|clowns|painters|farmers only
+Who helps us when we are sick?|doctors|plumbers|painters|mail carriers
+Who delivers letters and packages?|mail carrier|doctor|farmer|baker
+Who teaches students at school?|teacher|pilot|chef|farmer
+Where can you borrow books?|library|bakery|bank|gas station
+Where do we go to buy food?|grocery store|library|fire station|school
+Where do we put our money to keep it safe?|bank|park|zoo|museum
+A rule helps us…|stay safe and fair|get lost|be loud|forget
+A map shows…|where places are|what we ate|the weather only|a song
+A neighborhood is…|a small part of a community|a whole country|a planet|a store
+A family is…|people who care for each other|only pets|only toys|a store
+A need is something you…|must have to live|only want|can skip|find in a toy store
+A want is something you…|would like but do not need|must have to live|breathe|drink
+Which is a need?|food|video game|candy|toy car
+Which is a want?|toy|water|air|shelter
+Which is a job in the community?|baker|bubble|balloon|bounce
+A citizen is…|a member of a community or country|a pet|a toy|a food
+Voting is a way to…|choose leaders|buy food|clean rooms|play games`);
+X('ss-us',3,10,`How many states are in the United States?|50|48|52|51
+What is the capital of the United States?|Washington, D.C.|New York|Philadelphia|Boston
+Who was the first U.S. president?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams
+The U.S. flag has how many stripes?|13|50|10|15
+The U.S. flag has how many stars?|50|13|48|52
+The Declaration of Independence was signed in…|1776|1492|1812|1865
+Who wrote most of the Declaration of Independence?|Thomas Jefferson|George Washington|Ben Franklin|John Hancock
+The U.S. Constitution was written in…|1787|1776|1812|1861
+What are the first ten amendments called?|Bill of Rights|Preamble|Articles|Declaration
+How many branches does the U.S. government have?|3|2|4|5
+Which branch makes laws?|legislative|executive|judicial|military
+Which branch carries out laws?|executive|legislative|judicial|state
+Which branch interprets laws?|judicial|executive|legislative|local
+Congress has two parts, the Senate and the…|House of Representatives|Cabinet|Supreme Court|Electoral College
+How many senators does each state have?|2|1|3|4
+How long is a presidential term?|4 years|2 years|6 years|8 years
+Who lives in the White House?|the president|the speaker|the chief justice|the senator
+The Statue of Liberty was a gift from…|France|England|Spain|Canada
+The national anthem is…|The Star-Spangled Banner|America the Beautiful|God Bless America|Yankee Doodle
+The bald eagle is the national…|bird|flower|tree|fish
+The Liberty Bell is in…|Philadelphia|Boston|New York|Washington, D.C.
+Mount Rushmore is in…|South Dakota|Montana|Wyoming|Nevada
+The Supreme Court has how many justices?|9|7|5|12
+Who is the commander in chief of the military?|the president|the speaker|the chief justice|a senator`);
+X('ss-gov',3,10,`A democracy is government by…|the people|one king|a few rich people|the army
+A republic elects…|representatives|a king|a monarch|a dictator
+Checks and balances prevent…|one branch from having too much power|elections|taxes|voting
+The Constitution begins with the…|Preamble|Bill of Rights|Amendments|Articles
+Who can veto a bill?|the president|a senator|a juror|the speaker only
+Congress can override a veto with…|a two-thirds vote|a simple majority|a coin flip|the president
+How many members are in the House of Representatives?|435|100|50|535
+How many senators are there in total?|100|50|435|200
+How long is a senator's term?|6 years|2 years|4 years|8 years
+How long is a House member's term?|2 years|4 years|6 years|8 years
+The minimum voting age in the U.S. is…|18|16|21|25
+The 19th Amendment gave voting rights to…|women|18-year-olds|all men|freed slaves
+The 15th Amendment gave voting rights to…|men regardless of race|women|18-year-olds|all citizens
+The 13th Amendment…|abolished slavery|gave women the vote|ended Prohibition|created income tax
+The First Amendment protects…|free speech and religion|the right to bear arms|against searches|a speedy trial
+The Second Amendment protects…|the right to bear arms|free speech|a speedy trial|against searches
+A governor leads a…|state|nation|town|school
+A mayor leads a…|city|state|nation|county
+Taxes pay for…|public services|private toys|only soldiers|only parks
+The Electoral College elects…|the president|senators|governors|mayors
+A bill becomes a law after…|passing both houses and being signed|only passing the House|only the president|a vote by the Court
+The Supreme Court can decide that a law is unconstitutional. This is…|judicial review|veto|impeachment|amendment
+Impeachment is…|charging an official with wrongdoing|electing a president|passing a law|a court ruling
+The Cabinet advises the…|president|Senate|judges|governor`);
+X('ss-world',4,10,`The largest continent is…|Asia|Africa|Europe|Antarctica
+The smallest continent is…|Australia|Europe|Antarctica|South America
+The longest river in South America is the…|Amazon|Nile|Mississippi|Danube
+The largest country by area is…|Russia|Canada|China|United States
+The most populous country is…|India|China|United States|Indonesia
+The capital of France is…|Paris|Lyon|Marseille|Nice
+The capital of Japan is…|Tokyo|Kyoto|Osaka|Seoul
+The capital of Egypt is…|Cairo|Alexandria|Giza|Luxor
+The capital of Brazil is…|Brasília|Rio de Janeiro|São Paulo|Salvador
+The capital of Australia is…|Canberra|Sydney|Melbourne|Perth
+The capital of Canada is…|Ottawa|Toronto|Vancouver|Montreal
+The capital of Mexico is…|Mexico City|Cancún|Guadalajara|Monterrey
+The Great Wall is in…|China|India|Japan|Peru
+The pyramids of Giza are in…|Egypt|Mexico|Peru|Sudan
+Machu Picchu is in…|Peru|Egypt|Mexico|Chile
+The Eiffel Tower is in…|France|Italy|Spain|Germany
+The Colosseum is in…|Italy|Greece|Spain|France
+The Taj Mahal is in…|India|Pakistan|Turkey|Iran
+The Sahara is a…|desert in Africa|rainforest|ocean|mountain range
+Which ocean lies between Africa and Australia?|Indian Ocean|Atlantic Ocean|Arctic Ocean|Pacific Ocean
+The Mediterranean Sea lies between Europe and…|Africa|Asia only|Australia|Antarctica
+Mount Kilimanjaro is in…|Tanzania|Kenya|Nigeria|Egypt
+The Amazon rainforest is mostly in…|Brazil|Peru|Argentina|Chile
+The United Nations headquarters is in…|New York City|Geneva|Paris|London`);
+X('ss-econ',2,10,`When there are fewer goods than people want, there is…|scarcity|surplus|profit|trade
+Money you earn is called…|income|expense|tax|debt
+Money you spend is called…|an expense|income|profit|savings
+Saving means…|keeping money for later|spending it all|losing it|giving it away
+A budget is…|a plan for money|a bank|a store|a tax
+Supply is how much…|is available to sell|people want|people pay|stores charge
+Demand is how much…|people want to buy|is available|stores make|workers earn
+When demand goes up and supply stays the same, price usually…|rises|falls|stays still|vanishes
+A producer…|makes goods or services|only buys goods|only saves|only borrows
+A consumer…|buys and uses goods and services|makes goods|saves only|borrows only
+Trade means…|exchanging goods or services|keeping goods|stealing|hiding
+Bartering means…|trading without money|buying with cards|saving|borrowing
+A bank pays you…|interest on savings|nothing ever|your bills|a car
+Interest on a loan is…|the cost of borrowing|a gift|a tax|a salary
+A tax is…|money paid to the government|a gift|a salary|a price
+Profit is…|revenue minus costs|costs minus revenue|total sales|a tax
+Inflation means prices…|rise over time|fall over time|stay still|disappear
+GDP measures…|the value of all goods and services made|population|taxes|savings
+A monopoly is…|one seller controlling a market|many sellers|a bank|a tax
+Entrepreneurs…|start businesses|only work for others|only save|only trade`);
+X('ss-symbols',0,4,`The U.S. flag is red, white and…|blue|green|yellow|black
+The bald eagle stands for…|freedom and strength|food|weather|school
+The Pledge of Allegiance is said to the…|flag|president|eagle|anthem
+The Statue of Liberty stands in…|New York Harbor|Boston|Washington|Los Angeles
+The Liberty Bell is known for…|a crack|being gold|being a ship|being tiny
+Which holiday celebrates independence?|Fourth of July|Thanksgiving|Halloween|New Year
+Which holiday honors those who served in the military?|Veterans Day|Valentine's Day|Easter|Halloween
+Which holiday honors Martin Luther King Jr.?|MLK Day|Presidents Day|Labor Day|Memorial Day
+Presidents Day honors…|U.S. presidents|only Lincoln|astronauts|firefighters
+Labor Day honors…|workers|soldiers|teachers|presidents
+Memorial Day remembers…|those who died in military service|all workers|presidents|the first flag
+Which symbol is on the one-dollar bill?|George Washington|Abraham Lincoln|Ben Franklin|Thomas Jefferson
+Which symbol is on the penny?|Abraham Lincoln|George Washington|Thomas Jefferson|Ben Franklin
+Which building is the home of Congress?|the Capitol|the White House|Supreme Court|Pentagon
+The national motto on coins is…|In God We Trust|Be Kind|Live Free|One Nation
+Uncle Sam is a symbol of…|the U.S. government|a farmer|a teacher|a store
+The Great Seal has…|an eagle|a lion|a bear|a tiger
+Thanksgiving is celebrated in…|November|July|April|January
+Flag Day is June…|14|4|25|1
+Which color on the flag stands for bravery?|red|white|blue|black`);
+X('ss-comm2',0,4,`A school rule is…|something we follow to be safe|a toy|a snack|a game
+A good neighbor is…|kind and helpful|rude|loud always|mean
+Sharing means…|letting others use something|keeping all|hiding|taking
+A leader…|helps guide a group|only follows|only sleeps|only plays
+Respect means…|treating others kindly|ignoring others|being mean|bossing
+Being fair means…|treating people equally|picking favorites|cheating|ignoring
+Honest people…|tell the truth|tell lies|hide things|cheat
+Responsible people…|do their jobs|forget their jobs|break things|run away
+Which is a way to help at home?|set the table|break a toy|hide|yell
+Which is a way to be a good friend?|listen|tease|ignore|push
+Which shows teamwork?|working together|working alone and arguing|quitting|cheating
+A volunteer…|helps without pay|is paid a lot|breaks rules|is a visitor only
+A community helper is…|someone who helps people in the community|a toy|a snack|a game
+Recycling helps our…|community and planet|only cars|only toys|only food
+Which is polite?|saying please and thank you|interrupting|shouting|ignoring
+Taking turns is…|fair|unfair|mean|silly
+Which is a classroom job?|line leader|bus driver|pilot|chef
+Bullying is…|never okay|always funny|a game|a skill
+A promise is…|something you say you will do|a game|a song|a toy
+Safety rules help us…|stay safe|get lost|be loud|forget`);
+X('ss-explorers',3,6,`Who sailed to the Americas in 1492?|Christopher Columbus|Ferdinand Magellan|Marco Polo|Vasco da Gama
+Who led the first voyage to sail around the world (expedition)?|Ferdinand Magellan|Christopher Columbus|Leif Erikson|James Cook
+Who explored the Pacific for England and mapped Australia's coast?|James Cook|Magellan|Columbus|da Gama
+Who is believed to have reached North America about 1000 CE?|Leif Erikson|Columbus|Cabot|Cortés
+Who traveled from Italy to China in the 1200s?|Marco Polo|Columbus|Magellan|Cabot
+Who found a sea route from Europe to India?|Vasco da Gama|Columbus|Magellan|Marco Polo
+Who explored the western U.S. with Clark?|Meriwether Lewis|Daniel Boone|Davy Crockett|John Smith
+Who guided Lewis and Clark?|Sacagawea|Pocahontas|Harriet Tubman|Betsy Ross
+Who founded Jamestown?|John Smith|Henry Hudson|Hernán Cortés|Francisco Pizarro
+Who explored the river now named after him in New York?|Henry Hudson|Jacques Cartier|Samuel de Champlain|John Cabot
+Who explored Canada and the St. Lawrence River for France?|Jacques Cartier|Henry Hudson|Columbus|Cortés
+Who conquered the Aztec Empire?|Hernán Cortés|Francisco Pizarro|Columbus|Magellan
+Who conquered the Inca Empire?|Francisco Pizarro|Hernán Cortés|Columbus|Magellan
+Who was the first to reach the South Pole (1911)?|Roald Amundsen|Robert Scott|Ernest Shackleton|Edmund Hillary
+Who first reached the top of Mount Everest in 1953?|Edmund Hillary and Tenzing Norgay|Neil Armstrong|Roald Amundsen|Marco Polo
+Ships Columbus sailed were the Niña, Pinta and…|Santa María|Mayflower|Endeavour|Victoria
+The ship that carried the Pilgrims was the…|Mayflower|Santa María|Pinta|Endeavour
+Explorers used a ___ to find direction.|compass|bicycle|calendar|fork
+An astrolabe was used to…|find position using stars|cook|write|row
+Which explorer's expedition completed the first circumnavigation?|Magellan's expedition (finished by Elcano)|Columbus|Cook|Cortés`);
+X('ss-revolution',5,8,`The American Revolution began in…|1775|1492|1865|1812
+The first shots of the Revolution were at…|Lexington and Concord|Gettysburg|Yorktown|Boston Harbor
+"No taxation without representation" protested…|British taxes|French taxes|Spanish taxes|local taxes
+The Boston Tea Party happened in…|1773|1776|1783|1763
+The Stamp Act taxed…|printed paper|tea|sugar|salt
+Who commanded the Continental Army?|George Washington|Thomas Jefferson|John Adams|Ben Franklin
+Who rode to warn that the British were coming?|Paul Revere|Patrick Henry|Sam Adams|John Hancock
+Who said "Give me liberty, or give me death!"?|Patrick Henry|Thomas Paine|George Washington|John Adams
+Who wrote "Common Sense"?|Thomas Paine|Ben Franklin|John Jay|James Madison
+The final major battle of the Revolution was at…|Yorktown|Saratoga|Bunker Hill|Trenton
+Which country helped the Americans most?|France|Spain|Russia|Italy
+The Treaty of Paris (1783) ended the…|Revolutionary War|French and Indian War|War of 1812|Civil War
+Loyalists were colonists who…|supported Britain|supported independence|were soldiers only|were French
+Patriots were colonists who…|supported independence|supported Britain|were British soldiers|were Spanish
+The Battle of Saratoga was a…|turning point|final defeat|Boston event|naval event
+George Washington crossed which river on Christmas 1776?|Delaware River|Hudson River|Potomac River|Mississippi River
+The Declaration says all men are created…|equal|rich|alike|strong
+The Revolutionary War lasted about…|8 years|1 year|20 years|3 years
+Who was King of England during the Revolution?|George III|Henry VIII|Charles I|Victoria
+Minutemen were…|colonial militia ready in a minute|British soldiers|French sailors|merchants`);
+X('ss-civilwar',5,9,`The Civil War was fought between the…|Union and the Confederacy|U.S. and Britain|U.S. and Mexico|North and Canada
+The Civil War began in…|1861|1776|1812|1898
+Who was president during the Civil War?|Abraham Lincoln|Ulysses Grant|Andrew Jackson|James Polk
+Who led the Confederate army?|Robert E. Lee|Ulysses Grant|William Sherman|George Meade
+Who led Union armies to victory?|Ulysses S. Grant|Robert E. Lee|Stonewall Jackson|Jefferson Davis
+Who was president of the Confederacy?|Jefferson Davis|Robert E. Lee|Abraham Lincoln|Andrew Johnson
+The Emancipation Proclamation took effect in…|1863|1861|1865|1870
+The war's turning point battle in Pennsylvania was…|Gettysburg|Antietam|Bull Run|Shiloh
+The Gettysburg Address was given by…|Abraham Lincoln|Robert E. Lee|Frederick Douglass|Ulysses Grant
+Lee surrendered at…|Appomattox Court House|Gettysburg|Richmond|Fort Sumter
+The first battle began at…|Fort Sumter|Gettysburg|Antietam|Vicksburg
+Which amendment abolished slavery?|13th|14th|15th|19th
+Harriet Tubman led people to freedom on the…|Underground Railroad|Transcontinental Railroad|Santa Fe Trail|Oregon Trail
+Who was a famous abolitionist and speaker who escaped slavery?|Frederick Douglass|Booker T. Washington|W.E.B. Du Bois|George Washington Carver
+Who assassinated Lincoln?|John Wilkes Booth|Jefferson Davis|Robert E. Lee|Lee Harvey Oswald
+Reconstruction was the effort to…|rebuild the South and protect freed people|start the war|buy Alaska|win the West
+The Confederate capital was…|Richmond|Atlanta|Charleston|Washington
+Which side had more factories?|the Union|the Confederacy|both equal|neither
+The bloodiest single day of the war occurred at…|Antietam|Gettysburg|Bull Run|Shiloh
+The Civil War ended in…|1865|1861|1870|1877`);
+X('ss-west',5,9,`The Louisiana Purchase was made by…|Thomas Jefferson|Abraham Lincoln|Andrew Jackson|James Polk
+The Louisiana Purchase happened in…|1803|1776|1861|1898
+The Oregon Trail led settlers to…|the Pacific Northwest|Texas|Florida|New York
+The California Gold Rush began in…|1848|1776|1898|1812
+Gold was found at…|Sutter's Mill|Pikes Peak|Fort Knox|Sutter's Bay
+The transcontinental railroad was completed in…|1869|1776|1900|1830
+The Pony Express carried…|mail by horseback|gold|cattle|settlers
+The Homestead Act gave settlers…|free land|free tools|free horses|free wagons
+The Trail of Tears was the forced move of…|Cherokee and other Native nations|settlers|miners|soldiers
+Manifest Destiny was the idea that the U.S. should…|expand across the continent|stay small|join Europe|end trade
+The Alamo was a battle in…|Texas|California|Oregon|Florida
+Texas became independent from…|Mexico|Spain|France|Canada
+Alaska was bought from…|Russia|Canada|Britain|Spain
+Who sponsored the Dawes Act?|Henry Dawes|Abraham Lincoln|Andrew Jackson|Ulysses Grant|
+Pioneers traveled in…|covered wagons|airplanes|trains only|cars
+The Great Plains are known for…|prairie grasslands|dense rainforest|glaciers|volcanoes
+Buffalo were important to…|Plains Native Americans|miners|sailors|whalers
+Sitting Bull was a leader of the…|Lakota|Cherokee|Apache|Seminole
+Chief Joseph led the…|Nez Perce|Lakota|Cherokee|Navajo
+The Lewis and Clark expedition began in…|1804|1776|1860|1900`);
+X('ss-modern',7,10,`The Great Depression began with the stock market crash of…|1929|1939|1919|1945
+President during most of World War II was…|Franklin D. Roosevelt|Harry Truman|Herbert Hoover|Dwight Eisenhower
+The U.S. entered WWII after the attack on…|Pearl Harbor|Normandy|Manila|Midway
+D-Day took place in…|1944|1941|1939|1945
+The atomic bombs were dropped on Hiroshima and…|Nagasaki|Tokyo|Osaka|Kyoto
+The Cold War was a rivalry between the U.S. and…|the Soviet Union|China only|Japan|Germany
+The Berlin Wall fell in…|1989|1961|1975|2001
+The Civil Rights Act was passed in…|1964|1954|1974|1984
+Who led the Montgomery Bus Boycott's most famous speeches?|Martin Luther King Jr.|Malcolm X|Rosa Parks|John Lewis
+Who refused to give up her bus seat in 1955?|Rosa Parks|Harriet Tubman|Coretta King|Ruby Bridges
+The first man on the Moon (1969) was…|Neil Armstrong|Buzz Aldrin|John Glenn|Alan Shepard
+The Vietnam War ended for U.S. forces in…|1973|1963|1983|1953
+The September 11 attacks occurred in…|2001|1999|2003|2005
+Who was the first Black U.S. president?|Barack Obama|Bill Clinton|George Bush|Joe Biden
+Which event started World War I?|assassination of Archduke Franz Ferdinand|the Great Depression|Pearl Harbor|the Cold War
+World War I began in…|1914|1939|1905|1929
+The League of Nations was created after…|World War I|World War II|the Civil War|the Cold War
+The New Deal was created by…|Franklin D. Roosevelt|Herbert Hoover|Woodrow Wilson|Harry Truman
+The Cuban Missile Crisis occurred in…|1962|1952|1972|1982
+The Soviet Union dissolved in…|1991|1989|1975|2001`);
+X('ss-ancient',3,7,`The Nile River was important to…|ancient Egypt|ancient Greece|ancient Rome|ancient China
+Pharaohs ruled…|ancient Egypt|ancient Rome|ancient Greece|ancient China
+Pyramids were built as…|tombs for pharaohs|homes|markets|schools
+Hieroglyphics were…|Egyptian picture writing|Roman numerals|Greek letters|Chinese characters
+Ancient Greece is known for inventing…|democracy|pyramids|paper|gunpowder
+Athens was a Greek…|city-state|empire|desert|river
+Sparta was known for its…|strong warriors|theaters|libraries|ports
+The Olympics began in…|ancient Greece|ancient Rome|ancient Egypt|ancient China
+Who was a famous Greek philosopher teacher of Alexander?|Aristotle|Caesar|Cleopatra|Ramses
+The Roman Empire's capital was…|Rome|Athens|Cairo|Babylon
+Julius Caesar was a…|Roman leader|Greek poet|Egyptian pharaoh|Chinese emperor
+The Colosseum was used for…|gladiator contests|farming|schooling|worship only
+Roman roads helped…|move armies and trade|only farming|hide|sail
+Mesopotamia means…|between rivers|desert|island|mountain
+The first writing, cuneiform, came from…|Sumer|Rome|Egypt|Greece
+The Code of Hammurabi was a…|set of laws|poem|map|calendar
+The Great Wall of China was built to…|defend against invaders|store grain|honor gods|connect rivers
+Paper was invented in ancient…|China|Egypt|Greece|Rome
+Cleopatra was a ruler of…|Egypt|Rome|Greece|China
+The Indus Valley civilization was in…|South Asia|South America|Europe|Africa`);
+X('ss-medieval',6,10,`The Middle Ages lasted roughly…|500 to 1500|1 to 100|1500 to 1900|1900 to 2000
+A knight served a…|lord or king|farmer only|merchant|priest
+Feudalism was a system of…|land and loyalty|trade only|elections|writing
+Peasants who worked the land were…|serfs|knights|nobles|kings
+The Black Death was a…|plague|war|flood|fire
+The Magna Carta was signed in…|1215|1066|1492|1776
+The Magna Carta limited the power of…|the king|the church|merchants|peasants
+The Crusades were…|religious wars over the Holy Land|trade fairs|pirate raids|floods
+The Vikings came from…|Scandinavia|Spain|Italy|Egypt
+William the Conqueror won at the Battle of…|Hastings|Agincourt|Waterloo|Crécy
+The Byzantine Empire's capital was…|Constantinople|Rome|Athens|Alexandria
+Who was the Mongol leader who built a vast empire?|Genghis Khan|Attila|Saladin|Charlemagne
+Marco Polo wrote about travels to…|China|Brazil|Canada|Mexico
+The printing press was invented by…|Johannes Gutenberg|Leonardo da Vinci|Galileo|Columbus
+The Renaissance began in…|Italy|England|Spain|Russia
+Charlemagne was crowned emperor in…|800|1000|1200|500
+Mansa Musa ruled the empire of…|Mali|Egypt|Rome|Persia
+The Silk Road was a…|trade route|river|wall|city
+Castles were built for…|defense|farming|schools|markets
+Joan of Arc fought for…|France|England|Spain|Italy`);
+X('ss-world2',8,10,`World War II began in…|1939|1914|1929|1945
+The Holocaust was the genocide of…|six million Jews and others|only soldiers|only Poles|only Germans
+The Marshall Plan helped rebuild…|Western Europe|Japan only|Africa|South America
+NATO was formed in…|1949|1939|1959|1969
+The Soviet Union's leader in World War II was…|Joseph Stalin|Lenin|Gorbachev|Khrushchev
+Apartheid was a system of racial segregation in…|South Africa|India|Brazil|Egypt
+Who led India's nonviolent independence movement?|Mahatma Gandhi|Nehru|Jinnah|Bose
+India gained independence in…|1947|1857|1967|1927
+Who led South Africa's anti-apartheid struggle and became president?|Nelson Mandela|Desmond Tutu|Thabo Mbeki|Steve Biko
+China became a communist state in…|1949|1939|1959|1969
+The Cuban Revolution was led by…|Fidel Castro|Che Guevara only|Simón Bolívar|Pancho Villa
+The European Union was formed to…|unite Europe economically|start a war|end trade|build walls
+Who was the first woman prime minister of the U.K.?|Margaret Thatcher|Theresa May|Queen Victoria|Elizabeth II
+The French Revolution began in…|1789|1689|1889|1989
+The Russian Revolution of 1917 led to…|a communist government|a monarchy|democracy|colonialism
+Who led the French army and became emperor?|Napoleon Bonaparte|Louis XIV|Charles de Gaulle|Charlemagne
+The Industrial Revolution began in…|Britain|Russia|Japan|Brazil
+The Berlin Airlift supplied…|West Berlin|East Berlin only|Paris|Moscow
+The Rwandan genocide happened in…|1994|1964|1984|2004
+The Arab Spring began in…|2010|1990|2000|2020`);
+X('ss-religions',4,10,`The holy book of Islam is the…|Quran|Bible|Torah|Vedas
+The holy book of Christianity is the…|Bible|Quran|Torah|Tripitaka
+The holy book of Judaism is the…|Torah|Quran|Vedas|Bible
+Hindus believe in…|reincarnation|only one life|no gods|no cycles
+Buddhists follow the teachings of…|the Buddha|Muhammad|Moses|Jesus
+Muslims worship in a…|mosque|church|synagogue|temple
+Jews worship in a…|synagogue|mosque|church|temple
+Christians worship in a…|church|synagogue|mosque|pagoda
+Sikh worship takes place in a…|gurdwara|church|mosque|synagogue
+Ramadan is a month of…|fasting|feasting only|harvest|silence
+Hanukkah is the Jewish…|festival of lights|new year|harvest festival|fast day
+Diwali is a Hindu festival of…|lights|snow|harvest only|fasting
+Christmas celebrates the birth of…|Jesus|Muhammad|Buddha|Moses
+Easter celebrates the…|resurrection of Jesus|birth of Jesus|flood|exodus
+The Five Pillars are part of…|Islam|Buddhism|Hinduism|Judaism
+The Eightfold Path is part of…|Buddhism|Islam|Christianity|Judaism
+The Ten Commandments are given to…|Moses|Muhammad|Buddha|Abraham
+Mecca is the holy city of…|Islam|Hinduism|Judaism|Buddhism
+Varanasi on the Ganges is sacred in…|Hinduism|Islam|Christianity|Judaism
+Which religion began in India with Siddhartha Gautama?|Buddhism|Hinduism|Sikhism|Jainism`);
+X('ss-rights',5,10,`The Bill of Rights has how many amendments?|10|5|27|13
+Freedom of speech is in the…|First Amendment|Second Amendment|Fifth Amendment|Tenth Amendment
+Brown v. Board of Education (1954) ended…|school segregation|slavery|poll taxes|child labor
+Martin Luther King Jr. gave the "I Have a Dream" speech in…|1963|1955|1968|1976
+The Voting Rights Act was passed in…|1965|1865|1920|1975
+Women won the right to vote in…|1920|1865|1964|1776
+The Seneca Falls Convention was in…|1848|1776|1920|1965
+Who led the suffragist movement with Susan B. Anthony?|Elizabeth Cady Stanton|Harriet Tubman|Eleanor Roosevelt|Betty Friedan
+Cesar Chavez organized…|farm workers|miners|teachers|sailors
+Who was the first Black Supreme Court justice?|Thurgood Marshall|Clarence Thomas|John Roberts|Earl Warren
+The ADA protects the rights of people with…|disabilities|all voters|children|veterans
+The 14th Amendment says all citizens get…|equal protection|a free house|a vote at 16|a lawyer for taxes
+Plessy v. Ferguson (1896) allowed…|"separate but equal"|desegregation|women's suffrage|child labor
+Sit-ins were a form of…|nonviolent protest|war|trade|farming
+The Little Rock Nine were…|Black students who integrated a school|astronauts|senators|soldiers
+Who sat down to protest on a bus and was arrested in Montgomery?|Rosa Parks|Ruby Bridges|Coretta King|Fannie Lou Hamer
+Ruby Bridges integrated…|an elementary school|a bus|a restaurant|a college
+The Universal Declaration of Human Rights was adopted in…|1948|1918|1968|1988
+Who led the march from Selma to Montgomery in 1965?|Martin Luther King Jr.|Malcolm X|Medgar Evers|Thurgood Marshall
+The Stonewall riots (1969) are linked to…|LGBTQ rights|labor rights|voting rights|immigration rights`);
+/* ---- AP U.S. History extras (grades 7-10) ---- */
+X('ap-1',7,10,`The Columbian Exchange moved…|crops, animals and diseases between hemispheres|only gold|only people|only ships
+The encomienda system gave Spanish settlers…|rights to Native labor|free ships|land in Spain|gold mines in Africa
+Which empire did Cortés defeat?|Aztec|Inca|Maya|Olmec
+Cahokia was a major city of the…|Mississippian culture|Aztec|Inca|Pueblo
+Pueblo peoples built…|multistory adobe dwellings|longhouses|tipis|igloos
+The Iroquois Confederacy was in the…|Northeast|Southwest|Pacific Coast|Great Plains
+The Treaty of Tordesillas divided lands between…|Spain and Portugal|England and France|Spain and England|France and Holland
+The first permanent Spanish settlement in what is now the U.S. is…|St. Augustine|Jamestown|Plymouth|Santa Fe
+Which disease devastated Native populations most?|smallpox|scurvy|malaria only|measles only
+The "Black Legend" refers to…|negative portrayals of Spanish colonialism|a pirate story|an Aztec god|a trade law
+The Pueblo Revolt occurred in…|1680|1492|1607|1776
+Roanoke is known as the…|Lost Colony|first capital|first university|first port
+Joint-stock companies funded…|English colonies|Native trade|Spanish missions|African kingdoms
+Mercantilism is the idea that…|colonies exist to enrich the mother country|trade should be free|colonies rule themselves|gold has no value
+Prince Henry the Navigator promoted…|Portuguese exploration|English trade|French fur trade|Spanish mining`);
+X('ap-2',7,10,`Jamestown was founded in…|1607|1620|1630|1692
+The Mayflower Compact was signed in…|1620|1607|1776|1692
+The House of Burgesses was in…|Virginia|Massachusetts|Georgia|Maryland
+Puritans wanted to…|"purify" the Church of England|abolish all religion|colonize Asia|trade with Spain
+The Salem witch trials took place in…|1692|1620|1776|1812
+Roger Williams founded…|Rhode Island|Maine|Georgia|Maryland
+William Penn founded…|Pennsylvania|New York|Virginia|Maryland
+Maryland was founded as a refuge for…|Catholics|Puritans|Quakers|Jews only
+The Middle Passage was the…|forced voyage of enslaved Africans across the Atlantic|first voyage of Columbus|route of the Mayflower|trade route to India
+The Great Awakening was a…|religious revival|war|trade law|election
+Bacon's Rebellion (1676) was in…|Virginia|Massachusetts|New York|Georgia
+Salutary neglect meant Britain…|loosely enforced colonial laws|taxed heavily|banned trade|ruled directly
+The Navigation Acts regulated…|colonial trade|religion|voting|marriage
+The Zenger trial (1735) helped establish…|freedom of the press|trial by jury only|voting rights|taxes
+The Half-Way Covenant allowed…|partial church membership|full independence|slavery|taxation`);
+X('ap-3',7,10,`The Albany Plan of Union (1754) was proposed by…|Benjamin Franklin|Thomas Jefferson|George Washington|Samuel Adams
+The Proclamation of 1763 banned settlement…|west of the Appalachians|north of Maine|east of the Hudson|south of Georgia
+The Sugar Act (1764) taxed…|sugar and molasses|tea|paper|glass
+The Townshend Acts taxed…|glass, paper, paint and tea|salt|cotton|wool
+The Boston Massacre was in…|1770|1763|1776|1783
+The Intolerable Acts were a response to…|the Boston Tea Party|the Stamp Act|the French war|Shays' Rebellion
+The First Continental Congress met in…|1774|1776|1781|1787
+Common Sense was published in…|1776|1787|1763|1801
+The Articles of Confederation had a weak…|central government|state government|military only|church
+The Northwest Ordinance (1787) banned slavery in…|the Northwest Territory|all states|Georgia|Texas
+The Great Compromise created…|a bicameral Congress|an army|the Bill of Rights|the electoral map
+The Three-Fifths Compromise counted enslaved people as…|three-fifths for representation|one-fifth|full persons|no persons
+Federalist Papers were written by…|Hamilton, Madison and Jay|Jefferson and Adams|Washington and Franklin|Paine and Henry
+The Whiskey Rebellion tested…|federal authority|state taxes only|the Navy|colonial trade
+Washington's Farewell Address warned against…|political parties and foreign alliances|taxes|Native alliances|state debt`);
+X('ap-4',7,10,`Marbury v. Madison established…|judicial review|states' rights|the veto|impeachment
+The Louisiana Purchase cost about…|$15 million|$1 million|$500 million|$100 billion
+The War of 1812 was fought against…|Britain|France|Spain|Mexico
+The Star-Spangled Banner was written during the…|War of 1812|Revolution|Civil War|Mexican War
+The Monroe Doctrine warned Europe against…|new colonization in the Americas|trade with the U.S.|war with Spain|immigrants
+The Erie Canal opened in…|1825|1776|1865|1900
+Andrew Jackson was elected president in…|1828|1800|1840|1860
+The Indian Removal Act was in…|1830|1776|1865|1812
+The Trail of Tears moved the…|Cherokee|Sioux|Navajo|Apache
+The cotton gin was invented by…|Eli Whitney|Samuel Morse|Robert Fulton|Cyrus McCormick
+The Missouri Compromise was in…|1820|1850|1861|1803
+Nat Turner led…|a slave rebellion|an election|a march|a trade deal
+The Second Great Awakening inspired…|reform movements|only wars|only trade|only taxes
+The Seneca Falls Declaration was modeled on…|the Declaration of Independence|the Bill of Rights|the Magna Carta|the Constitution
+The nullification crisis involved…|South Carolina and a federal tariff|Texas and Mexico|Ohio and Indiana|Maine and Canada`);
+X('ap-5',7,10,`The Mexican-American War ended with the Treaty of…|Guadalupe Hidalgo|Paris|Ghent|Versailles
+The Compromise of 1850 admitted California as a…|free state|slave state|territory only|colony
+The Fugitive Slave Act of 1850 required…|return of escaped slaves|abolition|voting rights|land grants
+Uncle Tom's Cabin was written by…|Harriet Beecher Stowe|Louisa May Alcott|Emily Dickinson|Frederick Douglass
+The Kansas-Nebraska Act allowed…|popular sovereignty|slavery everywhere|a ban on slavery|statehood only
+Dred Scott v. Sandford (1857) ruled…|Black Americans could not be citizens|slavery was illegal|states could secede|Congress could ban slavery
+John Brown raided…|Harpers Ferry|Gettysburg|Richmond|Fort Sumter
+Lincoln was elected in…|1860|1856|1864|1868
+The Union's Anaconda Plan aimed to…|blockade and strangle the South|invade Mexico|ally with Britain|end the war by treaty
+The Homestead Act was in…|1862|1776|1900|1830
+The Freedmen's Bureau helped…|formerly enslaved people|soldiers|Native Americans|settlers
+Black Codes limited…|freedmen's rights|taxes|trade|immigration
+The 14th Amendment was ratified in…|1868|1865|1870|1877
+Andrew Johnson was…|impeached but not removed|assassinated|elected twice|a Confederate
+Sharecropping tied farmers to…|landowners by debt|banks only|railroads|factories`);
+X('ap-6',7,10,`The Gilded Age was named by…|Mark Twain|Theodore Roosevelt|Jacob Riis|Upton Sinclair
+Andrew Carnegie led the…|steel industry|oil industry|railroads only|banking
+John D. Rockefeller led…|Standard Oil|U.S. Steel|Ford|Union Pacific
+Social Darwinism claimed…|the fittest should succeed|all are equal|government must help|taxes are good
+The Haymarket Affair (1886) involved…|labor unrest|a election|a war|a flood
+The Pullman Strike was in…|1894|1776|1914|1865
+The Sherman Antitrust Act aimed to…|break up monopolies|raise taxes|ban unions|end tariffs
+Ellis Island processed…|immigrants|troops|goods|mail
+The Chinese Exclusion Act was in…|1882|1865|1920|1776
+Jim Crow laws enforced…|segregation|desegregation|voting|trade
+Booker T. Washington promoted…|vocational education|armed revolt|voting only|immediate protests
+W.E.B. Du Bois co-founded…|the NAACP|the Red Cross|the KKK|the AFL
+The Populist Party represented…|farmers|bankers|industrialists|railroad owners
+The "Cross of Gold" speech was by…|William Jennings Bryan|Teddy Roosevelt|Woodrow Wilson|William McKinley
+The Dawes Act (1887) aimed to…|break up tribal lands|give votes to women|end slavery|build railroads`);
+X('ap-7',7,10,`The Spanish-American War was in…|1898|1861|1914|1776
+Teddy Roosevelt's approach was called the…|Square Deal|New Deal|Fair Deal|New Frontier
+The Progressive Era muckrakers included…|Upton Sinclair|Henry Ford|Andrew Carnegie|J.P. Morgan
+The 16th Amendment created…|the income tax|Prohibition|women's suffrage|direct election of senators
+The 17th Amendment established…|direct election of senators|income tax|Prohibition|women's suffrage
+The 18th Amendment established…|Prohibition|income tax|suffrage|the draft
+The 19th Amendment passed in…|1920|1913|1933|1865
+The Zimmermann Telegram involved…|Germany and Mexico|Britain and France|Japan and China|Spain and Cuba
+The Treaty of Versailles was signed in…|1919|1914|1939|1945
+The Harlem Renaissance celebrated…|African American culture|western settlement|industrialization|temperance
+Black Tuesday refers to the…|1929 stock market crash|1914 war start|1941 attack|1865 surrender
+The Dust Bowl affected the…|Great Plains|New England|Pacific Coast|Deep South
+Social Security was created in…|1935|1865|1914|1960
+The Lend-Lease Act aided…|Allied nations|Axis nations|Mexico|neutral nations
+Executive Order 9066 led to…|Japanese American internment|the Manhattan Project|the draft|rationing`);
+X('ap-8',7,10,`The Truman Doctrine aimed to…|contain communism|expand trade|end the Korean War|build NATO
+The GI Bill helped veterans…|go to college|buy planes|win the war|vote
+The Korean War ended near the…|38th parallel|17th parallel|Rhine|Panama Canal
+The Interstate Highway System was created under…|Eisenhower|Roosevelt|Kennedy|Nixon
+Sputnik was launched by…|the Soviet Union|the U.S.|China|Britain
+The Bay of Pigs invasion was against…|Cuba|Panama|Vietnam|Nicaragua
+The Civil Rights Act of 1964 banned…|discrimination in public places|the draft|Prohibition|polio
+"Letter from Birmingham Jail" was written by…|Martin Luther King Jr.|Malcolm X|Rosa Parks|John Lewis
+The Gulf of Tonkin Resolution escalated…|the Vietnam War|the Korean War|the Cold War arms race|the Space Race
+The Tet Offensive was in…|Vietnam|Korea|Cuba|Laos
+Watergate led to…|Nixon's resignation|Ford's election|Carter's term|Reagan's win
+Title IX bans sex discrimination in…|education|voting|housing|banks
+Roe v. Wade (1973) concerned…|abortion rights|school prayer|busing|voting age
+The Camp David Accords involved…|Egypt and Israel|Cuba and U.S.|Iran and Iraq|Korea
+The Great Society was a program of…|Lyndon Johnson|John Kennedy|Richard Nixon|Dwight Eisenhower`);
+X('ap-9',7,10,`Reaganomics emphasized…|tax cuts and deregulation|large tax hikes|nationalizing industries|wage controls
+The Iran-Contra affair involved…|secret arms sales|the Cold War space race|trade deals|a hostage rescue
+The Berlin Wall fell in…|1989|1961|1975|2001
+The Soviet Union collapsed in…|1991|1989|1979|2001
+NAFTA linked the U.S., Canada and…|Mexico|Cuba|Brazil|Panama
+The Persian Gulf War liberated…|Kuwait|Iran|Libya|Syria
+Bill Clinton was impeached in…|1998|1974|2008|1988
+The Patriot Act expanded…|surveillance powers|voting rights|trade|immigration
+The Iraq War began in…|2003|1991|2011|1999
+Hurricane Katrina struck in…|2005|2001|2010|1999
+The Great Recession began about…|2008|1998|2018|1988
+The Affordable Care Act became law in…|2010|2000|2020|1990
+Obergefell v. Hodges (2015) concerned…|same-sex marriage|abortion|school prayer|campaign finance
+The first Black president took office in…|2009|1999|2017|1989
+Citizens United (2010) dealt with…|campaign spending|healthcare|immigration|marriage`);
+X('ap-think',7,10,`A primary source is…|created at the time of the event|written long afterward|a textbook|an encyclopedia
+A secondary source is…|an interpretation made later|a diary from the time|a photo from the time|a letter from the time
+Sourcing a document means asking…|who wrote it and why|how long it is|what color it is|where it was printed
+Context means…|the circumstances surrounding a source|the font|the length|the price
+Continuity means…|what stayed the same over time|what changed|what ended|what began
+Change over time means…|how things differ across periods|what stayed the same|what repeated|what stopped
+Causation asks…|why events happened|when events ended|who won|where they are
+Periodization is…|dividing history into eras|counting years|drawing maps|listing names
+A thesis should be…|arguable and specific|obvious and vague|a question|a quote
+Corroboration means…|checking sources against each other|ignoring sources|copying sources|hiding sources
+Point of view in a source reflects the author's…|perspective|age only|name only|handwriting
+A comparison essay discusses…|similarities and differences|only differences|only a timeline|only causes
+Evidence supports a…|claim|title|date|map
+Bias in a source affects its…|reliability|date|length|ink
+Historians revise interpretations when…|new evidence is found|old ones are loved|the textbook is old|the font changes`);
+/* ---- Geography banks ---- */
+X('g-home',0,3,`Which direction does the sun rise?|east|west|north|south
+Which direction does the sun set?|west|east|north|south
+Which way is up on most maps?|north|south|east|west
+A globe is a model of…|Earth|the Moon|the Sun|Mars
+A map key shows…|what symbols mean|the title|the author|the price
+Which is bigger?|a country|a town|a street|a house
+What is your address?|where you live|your name|your age|your food
+A compass shows…|directions|time|weather|food
+Which shape is Earth?|a sphere|a cube|a triangle|flat
+Which place is near water?|a beach|a desert|a mountain top|a cave
+A river is…|moving water|a mountain|a desert|a hill
+A hill is…|raised land|water|sand|ice
+An island is land surrounded by…|water|sand|ice|trees
+Which tool helps you find your way?|map|spoon|pillow|puzzle
+The place where you live is your…|home|school|park|zoo`);
+X('g-landmarks',2,8,`The Golden Gate Bridge is in…|San Francisco|New York|Chicago|Seattle
+The Grand Canyon is in…|Arizona|Texas|Florida|Maine
+Niagara Falls is on the border of the U.S. and…|Canada|Mexico|Cuba|Brazil
+Mount Fuji is in…|Japan|China|Korea|India
+Big Ben is in…|London|Paris|Rome|Madrid
+The Leaning Tower is in…|Pisa|Rome|Venice|Milan
+Stonehenge is in…|England|Spain|Greece|Egypt
+The Great Barrier Reef is off…|Australia|Brazil|Mexico|India
+Petra is a famous ancient city in…|Jordan|Egypt|Turkey|Israel
+Angkor Wat is in…|Cambodia|Thailand|Vietnam|Laos
+Christ the Redeemer is in…|Rio de Janeiro|Lima|Mexico City|Bogotá
+The Sydney Opera House is in…|Sydney|Melbourne|Perth|Brisbane
+Mount Everest is in the…|Himalayas|Alps|Andes|Rockies
+The Kremlin is in…|Moscow|St. Petersburg|Kyiv|Warsaw
+The Acropolis is in…|Athens|Rome|Sparta|Cairo
+The Space Needle is in…|Seattle|Denver|Portland|Dallas
+Mount Rainier is in…|Washington|Oregon|Colorado|Alaska
+The Louvre museum is in…|Paris|London|Rome|Madrid
+The Hoover Dam is on the…|Colorado River|Mississippi River|Hudson River|Rio Grande
+The Panama Canal connects the Atlantic and…|Pacific Ocean|Indian Ocean|Arctic Ocean|Gulf of Mexico`);
+X('g-water',2,8,`Which is the largest lake in the U.S. by area (shared with Canada)?|Lake Superior|Lake Erie|Lake Michigan|Lake Ontario
+Which river flows through Egypt?|Nile|Amazon|Danube|Ganges
+Which sea is the saltiest?|Dead Sea|Black Sea|Red Sea|Baltic Sea
+Which river is the longest in the U.S.?|Missouri|Mississippi|Colorado|Ohio
+Which ocean is the smallest?|Arctic|Atlantic|Pacific|Indian
+The Great Lakes are in…|North America|Africa|Asia|Europe
+The Amazon River flows into the…|Atlantic Ocean|Pacific Ocean|Indian Ocean|Caribbean|
+The Ganges River is in…|India|China|Egypt|Brazil
+The Danube River flows through…|Europe|Asia|Africa|South America
+The Yangtze River is in…|China|India|Japan|Russia
+The Mississippi River flows into the…|Gulf of Mexico|Atlantic Ocean|Pacific Ocean|Great Lakes
+The Caspian Sea is the world's largest…|lake|ocean|river|gulf
+Which strait separates Europe and Africa?|Strait of Gibraltar|Bering Strait|Strait of Hormuz|Malacca Strait
+The Bering Strait separates Alaska and…|Russia|Canada|Japan|Greenland
+The Panama Canal is in…|Panama|Colombia|Costa Rica|Mexico
+Lake Victoria is in…|Africa|Asia|Europe|South America
+Which sea is between Europe and Asia in the south?|Black Sea|Red Sea|Baltic Sea|Dead Sea
+The Colorado River carved the…|Grand Canyon|Rocky Mountains|Death Valley|Great Plains
+Which ocean is east of Africa?|Indian Ocean|Atlantic Ocean|Pacific Ocean|Arctic Ocean
+The Rhine River flows through…|Germany|Spain|Egypt|Brazil`);
+X('g-biomes',3,10,`A hot, dry biome with little rain is a…|desert|rainforest|tundra|taiga
+A cold biome with permafrost is the…|tundra|savanna|rainforest|desert
+A biome with evergreen forests in the far north is the…|taiga|savanna|desert|rainforest
+A tropical biome with heavy rain is the…|rainforest|desert|tundra|taiga
+A biome of grasslands with few trees in Africa is the…|savanna|taiga|tundra|rainforest
+A biome of temperate grasslands is a…|prairie|desert|rainforest|taiga
+Most of the Sahara is a…|desert|tundra|rainforest|prairie
+Coral reefs are found in…|warm shallow seas|deserts|tundra|taiga
+Which biome has the most plant and animal species?|tropical rainforest|desert|tundra|taiga
+Which animals live in the Arctic tundra?|polar bears|camels|monkeys|lions
+Which animals live in the savanna?|lions and zebras|polar bears|penguins|moose
+Which plant is common in the desert?|cactus|oak|palm only|fern
+A deciduous forest has trees that…|drop leaves in fall|stay green all year|have only needles|have no leaves
+Wetlands are…|land covered by shallow water|dry deserts|icy tundra|rocky peaks
+An estuary is where a river meets the…|sea|mountains|desert|glacier
+Permafrost is…|permanently frozen ground|a type of rain|a desert plant|a river
+Where are the Amazon, Congo and Borneo rainforests found?|near the equator|at the poles|in the Arctic|in Antarctica
+Which biome covers most of Antarctica?|polar ice|rainforest|savanna|taiga
+Mangrove forests grow in…|coastal salty water|deserts|tundra|high mountains
+Which is a marine biome?|ocean|desert|tundra|prairie`);
+X('g-latlong',5,10,`Lines of latitude run…|east-west|north-south|diagonally|in circles around poles only
+Lines of longitude run…|north-south|east-west|diagonally|in circles
+The equator is at…|0° latitude|0° longitude|90° N|180°
+The prime meridian is at…|0° longitude|0° latitude|90° W|180° E
+The prime meridian passes through…|Greenwich, England|Paris|Rome|Washington
+The North Pole is at…|90° N|0° N|90° S|180° N
+Latitude measures distance…|north or south of the equator|east or west of the prime meridian|up in the sky|below sea level
+Longitude measures distance…|east or west of the prime meridian|north of the equator|south of the equator|above sea level
+The Tropic of Cancer is in the…|Northern Hemisphere|Southern Hemisphere|Eastern only|Western only
+The Tropic of Capricorn is in the…|Southern Hemisphere|Northern Hemisphere|Eastern only|Western only
+The Arctic Circle is near…|66.5° N|23.5° N|0°|90° S
+Each degree of latitude is about…|111 km|11 km|1000 km|1 km
+New York City is at about…|40° N latitude|40° S latitude|0° latitude|90° N latitude
+The International Date Line is near…|180° longitude|0° longitude|90° E|90° W
+The Eastern Hemisphere is east of the…|prime meridian|equator|date line only|Tropic of Cancer
+A coordinate pair is written as…|latitude then longitude|longitude then latitude|height then depth|city then country
+Which has a higher latitude?|60° N|30° N|0°|15° S
+Which is farther from the equator?|80° N|20° N|5° S|10° N
+Time zones are based mostly on…|longitude|latitude|altitude|rainfall
+There are how many standard time zones in the world (approx.)?|24|12|36|48`);
+X('g-human',5,10,`Urban means…|a city area|a farm area|a forest area|a desert area
+Rural means…|countryside|a city|a skyscraper|a mall
+Population density measures…|people per area|total land|wealth|rain
+An immigrant is a person who…|moves into a country|leaves a country|is a tourist|is a citizen born there
+An emigrant is a person who…|leaves a country|enters a country|is a tourist|is a native
+Migration is…|moving from one place to another|staying put|a type of weather|a type of plant
+A megacity has over…|10 million people|1 million people|100 thousand people|1000 people
+Which continent has the most people?|Asia|Africa|Europe|South America
+Which country has the largest population (recently)?|India|China|United States|Indonesia
+A language spoken by the most native speakers is…|Mandarin Chinese|English|Spanish|Hindi
+A culture includes…|language, food, customs and beliefs|only language|only food|only clothes
+A suburb is…|a residential area near a city|a farm|a desert|an island
+A trade route is…|a path for exchanging goods|a mountain pass only|a river only|a road for cars only
+Globalization means…|connections among countries grow|countries separate|trade ends|cities shrink
+A developing country usually has…|lower average income|the highest incomes|no cities|no farms
+Literacy rate is the percent who can…|read and write|swim|drive|vote
+Life expectancy is…|average years a person lives|maximum age|number of births|number of deaths
+Which is a push factor for migration?|war|a good job|free school|good weather
+Which is a pull factor for migration?|job opportunity|famine|war|drought
+Rapid growth of cities is called…|urbanization|globalization|erosion|migration`);
+X('lg-analogy',4,10,`Hot is to cold as up is to…|down|high|sky|hill
+Bird is to fly as fish is to…|swim|walk|run|climb
+Finger is to hand as toe is to…|foot|leg|arm|ear
+Pen is to write as knife is to…|cut|read|draw|eat
+Day is to night as summer is to…|winter|spring|sun|hot
+Teacher is to school as doctor is to…|hospital|library|bank|farm
+Cow is to calf as dog is to…|puppy|kitten|cub|lamb
+Glove is to hand as sock is to…|foot|head|arm|ear
+Big is to small as tall is to…|short|large|long|wide
+Eye is to see as ear is to…|hear|smell|taste|touch
+Book is to read as song is to…|listen|write|run|eat
+Page is to book as brick is to…|wall|road|floor|pen
+Paw is to dog as hoof is to…|horse|cat|bird|fish
+Painter is to brush as writer is to…|pen|book|knife|brush
+Clock is to time as thermometer is to…|temperature|weather|speed|height
+Sheep is to wool as cow is to…|milk|hay|bark|feathers
+Kitten is to cat as lamb is to…|sheep|dog|goat|horse
+Ocean is to water as desert is to…|sand|snow|ice|grass
+Nine is to three as sixteen is to…|four|eight|two|six
+Fast is to slow as early is to…|late|soon|now|quick
+Chef is to kitchen as pilot is to…|cockpit|garage|stage|studio
+Seed is to plant as egg is to…|bird|nest|fish|tree
+Mouth is to talk as hand is to…|write|hear|smell|taste
+Sad is to cry as happy is to…|smile|frown|sleep|walk
+Wheel is to car as wing is to…|plane|boat|train|bike`);
 
 home();
 </script>
