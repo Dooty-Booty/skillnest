@@ -5671,7 +5671,7 @@ function gOpt(){const st=+document.getElementById('g-style').value,sh=+document.
 function gSync(){const o=SP.gobjs[SP.gsel];if(!o||o.t==='pt')return;document.getElementById('g-style').value=o.dash?1:0;document.getElementById('g-shade').value=o.sh||0;if(o.t==='quad')document.getElementById('g-mir').checked=!!o.mir}
 function gZoom(f){SP.gR=Math.max(2.5,Math.min(40,SP.gR/f));spDraw()}
 function gParse(str){let s=String(str).toLowerCase().replace(/\s+/g,'').replace(/^y=|^f\(x\)=/,'').replace(/²/g,'^2').replace(/[−–]/g,'-').replace(/×/g,'*').replace(/÷/g,'/');if(!s||!/^[0-9x+\-*/().^]+$/.test(s))return null;
-  s=s.replace(/x\^2/g,'(x*x)').replace(/\(([^()]*)\)\^2/g,'(($1)*($1))');if(s.includes('^'))return null;s=s.replace(/(\d|\))(?=[x(])/g,'$1*').replace(/x(?=[\d(x])/g,'x*');
+  s=s.replace(/\*\*/g,'^').replace(/x([2-9])(?![0-9.])/g,'x^$1').replace(/\)([2-9])(?![0-9.])/g,')^$1');s=s.replace(/x\^2/g,'(x*x)').replace(/\(([^()]*)\)\^2/g,'(($1)*($1))');if(s.includes('^'))return null;s=s.replace(/(\d|\))(?=[x(])/g,'$1*').replace(/x(?=[\d(x])/g,'x*');
   let f;try{f=new Function('x','return '+s)}catch(e){return null}const v=x=>{try{return +f(x)}catch(e){return NaN}};const f0=v(0),f1=v(1),fm=v(-1),f2=v(2),fm2=v(-2);if(![f0,f1,fm,f2,fm2].every(Number.isFinite))return null;
   const c=f0,a=(f1+fm)/2-c,b=(f1-fm)/2;if(Math.abs(4*a+2*b+c-f2)>1e-6||Math.abs(4*a-2*b+c-fm2)>1e-6)return null;return {a,b,c}}
 function gAddEq(){const inp=document.getElementById('g-eq'),msg=document.getElementById('g-msg');const k=gParse(inp.value);if(!k){msg.textContent='I can only draw straight lines and parabolas, like y = 2x + 1 or y = x^2 - 4.';return}
