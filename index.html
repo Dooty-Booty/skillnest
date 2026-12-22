@@ -353,6 +353,13 @@ body[data-s=crime]{--pri:#495057}
 .sp-foot{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6280}
 .spbtn.act{background:#e8edff;border-color:#4f6df5}
 @media(max-width:900px){.sp{left:0;right:0;top:auto;width:auto;height:58vh;border-left:0;border-top:1px solid #dfe3ee}body.sp-on{padding-right:0;padding-bottom:58vh}}
+.sp{overflow-y:auto}.sp-modes{display:flex;gap:4px;margin-left:8px}.sp-modes button{border:1px solid #dfe3ee;background:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer}.sp-modes button.sel{background:#4f6df5;color:#fff;border-color:#4f6df5}
+.sp-eq{flex:1;border:1px solid #dfe3ee;border-radius:9px;padding:7px 9px;font-size:13px}.sp-z{border:1px solid #dfe3ee;background:#fff;border-radius:8px;width:32px;height:30px;cursor:pointer;font-size:15px}
+.sp-msg{font-size:12px;color:#5b6280;min-height:16px}#sp-graph .sp-row label,#sp .sp-row label{font-size:12px;color:#444b6a;display:flex;align-items:center;gap:4px}#sp select{border:1px solid #dfe3ee;border-radius:9px;padding:6px;flex:1;font-size:13px}
+.sp-arr{font-size:12px;color:#444b6a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sp-arr input{width:48px;border:1px solid #dfe3ee;border-radius:7px;padding:4px}
+.sp.wide{width:min(760px,55vw)}body.sp-on.sp-wide{padding-right:calc(min(760px,55vw) + 10px)}.sp-wrap{min-height:300px}
+@media(max-width:900px){.sp.wide{width:auto}body.sp-on.sp-wide{padding-right:0}}
+.sp{overflow-x:hidden}.sp-tools{flex-wrap:wrap}.sp-tools button{flex:1 1 auto;font-size:13px;padding:6px 8px;white-space:nowrap}.sp-modes{margin-left:4px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -5505,13 +5512,7 @@ const SP={open:false,tool:'pen',stamp:null,color:'#1e2a5a',size:4,grid:true,auto
 const SP_COLORS=['#1e2a5a','#e03131','#1c7ed6','#2f9e44','#f08c00','#7950f2'];
 const SP_NUM=['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','.','/','(',')','%','<','>','x','y','?','°','π','√'];
 const SP_SHAPES=[['sq','Square'],['rc','Rectangle'],['tr','Triangle'],['rt','Right triangle'],['ci','Circle'],['hx','Hexagon'],['cu','Box (cube)'],['ar','Arrow'],['tf','Ten frame'],['nl','Number line 0-10'],['rod','Tens rod'],['flat','Hundreds flat'],['one','Ones block']];
-function spHTML(){return `<div class="sp-head"><b>✏️ Scratchpad</b><span class="sp-sp"></span><button class="sp-x" onclick="spToggle()" title="Close">✕</button></div>
-<div class="sp-tools"><button data-t="pen" onclick="spTool('pen')" title="Pen">✏️</button><button data-t="erase" onclick="spTool('erase')" title="Eraser (click or drag over things)">🧽</button><button data-t="move" onclick="spTool('move')" title="Move things">✋</button><button onclick="spUndo()" title="Undo">↶</button><button onclick="spRedo()" title="Redo">↷</button><button onclick="spClear()" title="Clear everything">🗑</button></div>
-<div class="sp-row"><span class="sp-cols">${SP_COLORS.map(c=>`<i data-c="${c}" style="background:${c}" onclick="spColor('${c}')"></i>`).join('')}</span><input type="range" min="1" max="10" value="${SP.size}" oninput="SP.size=+this.value" title="Size"></div>
-<div class="sp-tabs"><button data-tab="num" onclick="spTab('num')">Numbers</button><button data-tab="shp" onclick="spTab('shp')">Shapes</button></div>
-<div class="sp-pal" id="sp-pal"></div>
-<div class="sp-wrap"><canvas id="sp-cv"></canvas></div>
-<div class="sp-foot"><label><input type="checkbox" ${SP.grid?'checked':''} onchange="SP.grid=this.checked;spDraw()"> Grid paper</label><label><input type="checkbox" ${SP.auto?'checked':''} onchange="SP.auto=this.checked"> Clear for each new question</label></div>`}
+function spHTML(){return SPHTML()}
 function spEnsure(){let p=document.getElementById('sp');if(!p){p=document.createElement('div');p.id='sp';p.className='sp';p.innerHTML=spHTML();document.body.appendChild(p);spBind();spTab(SP.tab);spTool(SP.tool);spColor(SP.color)}return p}
 function spToggle(){SP.open=!SP.open;spShow()}
 function spShow(){const on=SP.open&&!!cur&&!!document.querySelector('.prac-top');const p=spEnsure();p.classList.toggle('on',on);document.body.classList.toggle('sp-on',on);const b=document.getElementById('spbtn');if(b)b.classList.toggle('act',SP.open);if(on)setTimeout(spResize,30)}
@@ -5572,6 +5573,130 @@ const _spRender=render;render=function(){_spRender.apply(this,arguments);const t
 const _spNext=next;next=function(){if(SP.auto)SP.objs=[],SP.redo=[];_spNext.apply(this,arguments);if(SP.auto)spDraw()};
 const _spHome=home;home=function(){spHide();return _spHome.apply(this,arguments)};
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>spShow()).observe(app,{childList:true});
+
+/* ===== SCRATCHPAD part 2: graph mode (lines, parabolas, dots, dotted lines, shading), resizable shapes, arrays, wide panel ===== */
+Object.assign(SP,{mode:'draw',wide:false,sel:-1,arr:{r:3,c:4},gobjs:[],gtool:'sel',gstyle:0,gshade:0,gmir:true,gsnap:true,glab:true,gR:10,gsel:-1,gpend:null,gprev:null,gundo:[],gredo:[],gdrag:null});
+SP_SHAPES.push(['arr','Array of dots']);
+function SPHTML(){return `<div class="sp-head"><b>✏️ Scratchpad</b><span class="sp-modes"><button data-m="draw" onclick="spMode('draw')">Draw</button><button data-m="graph" onclick="spMode('graph')">Graph</button></span><span class="sp-sp"></span><button class="sp-x" onclick="spWide()" title="Make the scratchpad bigger or smaller">⤢</button><button class="sp-x" onclick="spToggle()" title="Close">✕</button></div>
+<div class="sp-row"><span class="sp-cols">${SP_COLORS.map(c=>`<i data-c="${c}" style="background:${c}" onclick="spColor('${c}')"></i>`).join('')}</span><input type="range" min="1" max="10" value="${SP.size}" oninput="SP.size=+this.value" title="Pen / shape size"></div>
+<div id="sp-draw"><div class="sp-tools"><button data-t="pen" onclick="spTool('pen')" title="Pen">✏️</button><button data-t="erase" onclick="spTool('erase')" title="Eraser">🧽</button><button data-t="move" onclick="spTool('move')" title="Move things. Click a shape, then drag its corner square to make it bigger or smaller">✋</button><button onclick="spUndo()" title="Undo">↶</button><button onclick="spRedo()" title="Redo">↷</button><button onclick="spClear()" title="Clear everything">🗑</button></div>
+<div class="sp-tabs"><button data-tab="num" onclick="spTab('num')">Numbers</button><button data-tab="shp" onclick="spTab('shp')">Shapes</button></div>
+<div class="sp-pal" id="sp-pal"></div><div class="sp-arr" id="sp-arr" style="display:none">Array: <input type="number" min="1" max="12" value="${SP.arr.r}" oninput="SP.arr.r=Math.max(1,Math.min(12,+this.value||1));spTab('shp')"> rows × <input type="number" min="1" max="12" value="${SP.arr.c}" oninput="SP.arr.c=Math.max(1,Math.min(12,+this.value||1));spTab('shp')"> columns</div></div>
+<div id="sp-graph" style="display:none"><div class="sp-tools"><button data-g="sel" onclick="gTool('sel')" title="Move points to reshape a graph">🖱 Move</button><button data-g="line" onclick="gTool('line')" title="Click two points">╱ Line</button><button data-g="quad" onclick="gTool('quad')" title="Click the vertex, then another point">∪ Curve</button><button data-g="pt" onclick="gTool('pt')" title="Put a dot on the graph">● Dot</button><button data-g="erase" onclick="gTool('erase')" title="Click a graph or dot to remove it">🧽</button><button onclick="spUndo()">↶</button><button onclick="spRedo()">↷</button><button onclick="spClear()">🗑</button></div>
+<div class="sp-row"><select id="g-style" onchange="gOpt()"><option value="0">Solid line</option><option value="1">Dotted line</option></select><select id="g-shade" onchange="gOpt()"><option value="0">No shading</option><option value="1">Shade above</option><option value="-1">Shade below</option></select></div>
+<div class="sp-row"><label title="When on, moving one side of a curve moves the other side the same way. Turn it off to bend the curve freely."><input type="checkbox" id="g-mir" ${SP.gmir?'checked':''} onchange="gOpt()"> Mirror both sides of a curve</label></div>
+<div class="sp-row"><input id="g-eq" class="sp-eq" placeholder="Type an equation: y = 2x + 1 or y = x^2 - 4" onkeydown="if(event.key==='Enter')gAddEq()"><button class="btn" style="margin:0;padding:6px 12px" onclick="gAddEq()">Add</button></div>
+<div class="sp-row"><span>Zoom</span><button class="sp-z" onclick="gZoom(2)">＋</button><button class="sp-z" onclick="gZoom(.5)">−</button><label><input type="checkbox" id="g-snap" checked onchange="SP.gsnap=this.checked"> Snap to grid</label><label><input type="checkbox" id="g-lab" checked onchange="SP.glab=this.checked;spDraw()"> Show coordinates</label></div><div class="sp-msg" id="g-msg"></div></div>
+<div class="sp-wrap"><canvas id="sp-cv"></canvas></div>
+<div class="sp-foot" id="sp-foot"><label><input type="checkbox" ${SP.grid?'checked':''} onchange="SP.grid=this.checked;spDraw()"> Grid paper</label><label><input type="checkbox" ${SP.auto?'checked':''} onchange="SP.auto=this.checked"> Clear for each new question</label></div>`}
+function spEnsure(){let p=document.getElementById('sp');if(!p){p=document.createElement('div');p.id='sp';p.className='sp';p.innerHTML=SPHTML();document.body.appendChild(p);spBind();spTab(SP.tab);spTool(SP.tool);spColor(SP.color);spMode(SP.mode,true);gTool(SP.gtool)}return p}
+function spMode(m,quiet){SP.mode=m;const $=id=>document.getElementById(id);$('sp-draw').style.display=m==='draw'?'':'none';$('sp-graph').style.display=m==='graph'?'':'none';$('sp-foot').style.display=m==='draw'?'':'none';document.querySelectorAll('#sp .sp-modes button').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));if(!quiet){spResize()}}
+function spWide(){SP.wide=!SP.wide;document.getElementById('sp').classList.toggle('wide',SP.wide);document.body.classList.toggle('sp-wide',SP.wide);setTimeout(spResize,30)}
+const _spShow2=spShow;spShow=function(){_spShow2();const on=document.body.classList.contains('sp-on');document.body.classList.toggle('sp-wide',on&&SP.wide)};
+/* ---- draw mode objects (resizable, arrays) ---- */
+function spBox(o){const s=o.s,k=o.k,sx=o.sx||1,sy=o.sy||1;let w,h;const c=s*.12;
+  if(k.startsWith('t:')){w=s*.7;h=s*1.1}else switch(k){case 'rc':w=s*1.6;h=s;break;case 'rod':w=c*1.4;h=10*c;break;case 'flat':w=10*c;h=10*c;break;case 'one':w=c*1.8;h=c*1.8;break;case 'tf':w=s*1.7;h=s*.7;break;case 'nl':w=s*2.4;h=s*.6;break;case 'ar':w=s*1.4;h=s*.5;break;case 'cu':w=s*.95;h=s*.95;break;case 'arr':{const q=s*.45;w=(o.cn||4)*q;h=(o.r||3)*q;break}default:w=s;h=s}
+  return [w*sx,h*sy]}
+function spDrawObj(g,o,pal){g.save();g.translate(o.x,o.y);if(o.sx||o.sy)g.scale(o.sx||1,o.sy||1);const lw=pal?1.6:3;g.lineWidth=pal||!(o.sx||o.sy)?lw:lw/Math.sqrt((o.sx||1)*(o.sy||1));g.lineJoin='round';g.lineCap='round';g.strokeStyle=o.c;g.fillStyle=o.c;const k=o.k,s=o.s;
+  if(k.startsWith('t:')){g.font=`700 ${s*1.1}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(k.slice(2),0,0)}
+  else if(k==='arr'){const q=s*.45,r=o.r||3,n=o.cn||4;for(let i=0;i<r;i++)for(let j=0;j<n;j++){g.beginPath();g.arc((j-(n-1)/2)*q,(i-(r-1)/2)*q,q*.3,0,7);g.fill()}}
+  else if(k==='cu'){const f=s*.62,d=s*.3;const x0=-f/2-d/2,y0=-f/2+d/2;g.globalAlpha=.16;g.fillRect(x0,y0,f,f);g.globalAlpha=.3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+d,y0-d);g.lineTo(x0+d+f,y0-d);g.lineTo(x0+f,y0);g.closePath();g.fill();g.beginPath();g.moveTo(x0+f,y0);g.lineTo(x0+f+d,y0-d);g.lineTo(x0+f+d,y0+f-d);g.lineTo(x0+f,y0+f);g.closePath();g.fill();g.globalAlpha=1;g.strokeRect(x0,y0,f,f);g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+d,y0-d);g.lineTo(x0+d+f,y0-d);g.lineTo(x0+f,y0);g.moveTo(x0+f,y0+f);g.lineTo(x0+f+d,y0+f-d);g.lineTo(x0+f+d,y0-d);g.stroke()}
+  else{g.beginPath();spPath(g,k,s);if(!['ar','nl','tf','rod','flat','one'].includes(k)){g.globalAlpha=.16;g.fill();g.globalAlpha=1}else if(['one','rod','flat'].includes(k)){g.globalAlpha=.25;g.fill();g.globalAlpha=1}g.stroke();
+    if(k==='nl'&&!pal){const w=s*2.4;g.font=`600 ${s*.28}px system-ui`;g.textAlign='center';g.textBaseline='top';for(let i=0;i<=10;i++)g.fillText(i,-w/2+w*i/10,s*.2)}}
+  g.restore()}
+const _spTab0=spTab;spTab=function(t){_spTab0(t);const a=document.getElementById('sp-arr');if(a)a.style.display=t==='shp'?'':'none';document.querySelectorAll('#sp-pal canvas[data-k="arr"]').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,44,44);spDrawObj(g,{k:'arr',x:22,y:22,s:30,c:'#4f6df5',r:2,cn:3},true)})};
+function spStrokeBox(o){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of o.p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}const p=o.w/2+3;return {x0:a-p,y0:b-p,x1:c+p,y1:d+p}}
+function spObjBox(o){if(o.t==='s')return spStrokeBox(o);const [w,h]=spBox(o);return {x0:o.x-w/2-4,y0:o.y-h/2-4,x1:o.x+w/2+4,y1:o.y+h/2+4}}
+function spHit(x,y){for(let i=SP.objs.length-1;i>=0;i--){const o=SP.objs[i];if(o.t==='s'){for(const q of o.p)if(Math.hypot(q[0]-x,q[1]-y)<o.w/2+8)return i}else{const b=spObjBox(o);if(x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1)return i}}return -1}
+/* ---- graph mode ---- */
+const GCOL='#1e2a5a';
+function gDim(){return {W:SP.w,H:SP.h,sc:Math.min(SP.w,SP.h)/(2*SP.gR)}}
+function gS(x,y){const d=gDim();return [d.W/2+x*d.sc,d.H/2-y*d.sc]}
+function gW(px,py){const d=gDim();return [(px-d.W/2)/d.sc,(d.H/2-py)/d.sc]}
+function gStep(){return SP.gR<=5?.5:1}
+function gSnapV(v){if(!SP.gsnap)return Math.round(v*100)/100;const s=gStep();return Math.round(v/s)*s}
+function gCoef(o){if(o.t==='line'){const [a,b]=o.p;const dx=b[0]-a[0];if(Math.abs(dx)<1e-9)return {vert:true,x:a[0]};const m=(b[1]-a[1])/dx;return {a:0,b:m,c:a[1]-m*a[0]}}
+  const [p,q,r]=o.p;const x1=p[0],y1=p[1],x2=q[0],y2=q[1],x3=r[0],y3=r[1];const d12=x1-x2,d13=x1-x3,d23=x2-x3;if(Math.abs(d12)<1e-9||Math.abs(d13)<1e-9||Math.abs(d23)<1e-9)return null;
+  const a=y1/(d12*d13)+y2/(-d12*d23)+y3/(d13*d23),b=-y1*(x2+x3)/(d12*d13)+y2*(x1+x3)/(d12*d23)-y3*(x1+x2)/(d13*d23),c=y1*x2*x3/(d12*d13)-y2*x1*x3/(d12*d23)+y3*x1*x2/(d13*d23);return {a,b,c}}
+function gNum(v){const r=Math.round(v*100)/100;return String(r)}
+function gEqText(o){const k=gCoef(o);if(!k)return '';if(k.vert)return 'x = '+gNum(k.x);const t=[];if(Math.abs(k.a)>1e-6)t.push((Math.abs(k.a-1)<1e-6?'':Math.abs(k.a+1)<1e-6?'−':gNum(k.a))+'x²');if(Math.abs(k.b)>1e-6)t.push((t.length?(k.b<0?' − ':' + '):(k.b<0?'−':''))+(Math.abs(Math.abs(k.b)-1)<1e-6?'':gNum(Math.abs(k.b)))+'x');if(Math.abs(k.c)>1e-6||!t.length)t.push((t.length?(k.c<0?' − ':' + '):(k.c<0?'−':''))+gNum(Math.abs(k.c)));return 'y = '+t.join('')}
+function gF(k){return x=>k.a*x*x+k.b*x+k.c}
+function gSnapshot(){SP.gundo.push(JSON.stringify(SP.gobjs));if(SP.gundo.length>60)SP.gundo.shift();SP.gredo=[]}
+function gDraw(g){const {W,H,sc}=gDim();g.fillStyle='#fff';g.fillRect(0,0,W,H);const R=SP.gR,step=R>20?5:R>10?2:1;
+  g.lineWidth=1;g.strokeStyle='#e6e9f2';g.beginPath();const lim=Math.ceil(Math.max(W,H)/sc/2)+1;for(let i=-lim;i<=lim;i++){if(R>10&&i%step)continue;const [x,y]=gS(i,i);g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,H);g.moveTo(0,Math.round(y)+.5);g.lineTo(W,Math.round(y)+.5)}g.stroke();
+  const [ox,oy]=gS(0,0);g.strokeStyle='#4a5070';g.lineWidth=1.6;g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+  g.fillStyle='#5b6280';g.font='600 10px system-ui';g.textAlign='center';g.textBaseline='top';const ls=sc<20?2:1;for(let i=-lim;i<=lim;i++){if(!i||i%Math.max(ls,step))continue;const [x,y]=gS(i,i);if(x>8&&x<W-8){g.fillText(i,x,oy+4)}if(y>8&&y<H-8){g.textAlign='right';g.textBaseline='middle';g.fillText(i,ox-5,y);g.textAlign='center';g.textBaseline='top'}}
+  g.textAlign='right';g.textBaseline='top';g.fillText('0',ox-4,oy+3);g.font='700 12px system-ui';g.textAlign='left';g.fillText('x',W-12,oy+5);g.fillText('y',ox+6,3);
+  const all=SP.gobjs;
+  /* shading */
+  for(const o of all){if(o.t==='pt'||!o.sh)continue;const k=gCoef(o);if(!k)continue;g.save();g.fillStyle=o.c;g.globalAlpha=.2;g.beginPath();
+    if(k.vert){const [x]=gS(k.x,0);if(o.sh>0)g.rect(x,0,W-x,H);else g.rect(0,0,x,H)}else{const f=gF(k);for(let px=0;px<=W;px+=3){const [x]=gW(px,0);const [,sy]=gS(0,f(x));px?g.lineTo(px,sy):g.moveTo(px,sy)}if(o.sh>0){g.lineTo(W,-4000);g.lineTo(0,-4000)}else{g.lineTo(W,H+4000);g.lineTo(0,H+4000)}g.closePath()}
+    g.fill();g.restore()}
+  /* curves */
+  all.forEach((o,i)=>{if(o.t==='pt')return;const k=gCoef(o);if(!k)return;g.save();g.strokeStyle=o.c;g.lineWidth=i===SP.gsel?3.4:2.6;g.lineCap='round';if(o.dash)g.setLineDash([9,7]);g.beginPath();
+    if(k.vert){const [x]=gS(k.x,0);g.moveTo(x,0);g.lineTo(x,H)}else{const f=gF(k);let first=true;for(let px=0;px<=W;px+=2){const [x]=gW(px,0);const [,sy]=gS(0,f(x));if(sy<-3000||sy>H+3000){first=true;continue}first?g.moveTo(px,sy):g.lineTo(px,sy);first=false}}g.stroke();g.restore()});
+  /* handles, dots */
+  all.forEach((o,i)=>{const pts=o.t==='pt'?[[o.x,o.y]]:o.p;pts.forEach((p,j)=>{const [x,y]=gS(p[0],p[1]);g.beginPath();g.arc(x,y,o.t==='pt'?6:(i===SP.gsel?6:4.5),0,7);g.fillStyle=o.t==='pt'?o.c:'#fff';g.fill();g.lineWidth=2;g.strokeStyle=o.c;g.stroke();if(SP.glab&&(o.t==='pt'||i===SP.gsel)){g.fillStyle='#1e2a5a';g.font='600 11px system-ui';g.textAlign='left';g.textBaseline='bottom';g.fillText('('+gNum(p[0])+', '+gNum(p[1])+')',x+8,y-5)}})});
+  if(SP.gpend&&SP.gprev){const [a,b]=gS(SP.gpend[0],SP.gpend[1]);const [c,d]=gS(SP.gprev[0],SP.gprev[1]);g.save();g.strokeStyle=SP.color;g.setLineDash([4,4]);g.lineWidth=1.6;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.restore();g.beginPath();g.arc(a,b,5,0,7);g.fillStyle=SP.color;g.fill()}
+  const so=all[SP.gsel];if(so&&so.t!=='pt'){const t=gEqText(so);g.font='700 13px system-ui';const w=g.measureText(t).width+16;g.fillStyle='rgba(255,255,255,.92)';g.strokeStyle=so.c;g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(8,8,w,26,8):g.rect(8,8,w,26);g.fill();g.stroke();g.fillStyle=so.c;g.textAlign='left';g.textBaseline='middle';g.fillText(t,16,21)}}
+function spDraw(){const cv=document.getElementById('sp-cv');if(!cv)return;const g=cv.getContext('2d'),dpr=window.devicePixelRatio||1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,SP.w,SP.h);
+  if(SP.mode==='graph'){gDraw(g);return}
+  if(SP.grid){g.strokeStyle='#e6e9f2';g.lineWidth=1;g.beginPath();for(let x=0;x<=SP.w;x+=24){g.moveTo(x+.5,0);g.lineTo(x+.5,SP.h)}for(let y=0;y<=SP.h;y+=24){g.moveTo(0,y+.5);g.lineTo(SP.w,y+.5)}g.stroke()}
+  const all=SP.cur?SP.objs.concat([SP.cur]):SP.objs;for(const o of all){if(o.t==='s'){if(o.p.length<1)continue;g.strokeStyle=o.c;g.lineWidth=o.w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(o.p[0][0],o.p[0][1]);if(o.p.length===1)g.lineTo(o.p[0][0]+.1,o.p[0][1]);for(const q of o.p)g.lineTo(q[0],q[1]);g.stroke()}else spDrawObj(g,o)}
+  if(SP.tool==='move'&&SP.sel>=0&&SP.objs[SP.sel]){const b=spObjBox(SP.objs[SP.sel]);g.save();g.strokeStyle='#4f6df5';g.lineWidth=1.5;g.setLineDash([5,4]);g.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.setLineDash([]);g.fillStyle='#fff';g.fillRect(b.x1-6,b.y1-6,12,12);g.strokeRect(b.x1-6,b.y1-6,12,12);g.restore()}}
+/* ---- tools ---- */
+function gTool(t){SP.gtool=t;SP.gpend=null;SP.gprev=null;document.querySelectorAll('#sp [data-g]').forEach(b=>b.classList.toggle('sel',b.dataset.g===t));const m=document.getElementById('g-msg');if(m)m.textContent={sel:'Drag the little circles to reshape a graph. Click a graph to see its equation.',line:'Click two points to draw a line.',quad:'Click the vertex (the turning point), then click another point on the curve.',pt:'Click anywhere to put a dot.',erase:'Click a graph or a dot to remove it.'}[t]||'';const cv=document.getElementById('sp-cv');if(cv)cv.style.cursor=t==='sel'?'default':t==='erase'?'cell':'crosshair';spDraw()}
+function gOpt(){const st=+document.getElementById('g-style').value,sh=+document.getElementById('g-shade').value,mir=document.getElementById('g-mir').checked;SP.gstyle=st;SP.gshade=sh;SP.gmir=mir;const o=SP.gobjs[SP.gsel];if(o&&o.t!=='pt'){gSnapshot();o.dash=st;o.sh=sh;if(o.t==='quad'){o.mir=mir;if(mir){o.p[2]=[2*o.p[0][0]-o.p[1][0],o.p[1][1]]}}}spDraw()}
+function gSync(){const o=SP.gobjs[SP.gsel];if(!o||o.t==='pt')return;document.getElementById('g-style').value=o.dash?1:0;document.getElementById('g-shade').value=o.sh||0;if(o.t==='quad')document.getElementById('g-mir').checked=!!o.mir}
+function gZoom(f){SP.gR=Math.max(2.5,Math.min(40,SP.gR/f));spDraw()}
+function gParse(str){let s=String(str).toLowerCase().replace(/\s+/g,'').replace(/^y=|^f\(x\)=/,'').replace(/²/g,'^2').replace(/[−–]/g,'-').replace(/×/g,'*').replace(/÷/g,'/');if(!s||!/^[0-9x+\-*/().^]+$/.test(s))return null;
+  s=s.replace(/x\^2/g,'(x*x)').replace(/\(([^()]*)\)\^2/g,'(($1)*($1))');if(s.includes('^'))return null;s=s.replace(/(\d|\))(?=[x(])/g,'$1*').replace(/x(?=[\d(x])/g,'x*');
+  let f;try{f=new Function('x','return '+s)}catch(e){return null}const v=x=>{try{return +f(x)}catch(e){return NaN}};const f0=v(0),f1=v(1),fm=v(-1),f2=v(2),fm2=v(-2);if(![f0,f1,fm,f2,fm2].every(Number.isFinite))return null;
+  const c=f0,a=(f1+fm)/2-c,b=(f1-fm)/2;if(Math.abs(4*a+2*b+c-f2)>1e-6||Math.abs(4*a-2*b+c-fm2)>1e-6)return null;return {a,b,c}}
+function gAddEq(){const inp=document.getElementById('g-eq'),msg=document.getElementById('g-msg');const k=gParse(inp.value);if(!k){msg.textContent='I can only draw straight lines and parabolas, like y = 2x + 1 or y = x^2 - 4.';return}
+  gSnapshot();const base={c:SP.color,dash:SP.gstyle,sh:SP.gshade};
+  if(Math.abs(k.a)<1e-9){SP.gobjs.push({t:'line',p:[[0,k.c],[1,k.b+k.c]],...base})}
+  else{const h=-k.b/(2*k.a),kk=k.c-k.b*k.b/(4*k.a);let d=Math.max(.5,Math.min(3,Math.round(Math.sqrt(SP.gR/(2*Math.abs(k.a)))*2)/2));const f=gF(k);SP.gobjs.push({t:'quad',p:[[h,kk],[h-d,f(h-d)],[h+d,f(h+d)]],mir:true,...base})}
+  SP.gsel=SP.gobjs.length-1;msg.textContent='';inp.value='';gSync();spDraw()}
+function gHandle(px,py){for(let i=SP.gobjs.length-1;i>=0;i--){const o=SP.gobjs[i];const pts=o.t==='pt'?[[o.x,o.y]]:o.p;for(let j=pts.length-1;j>=0;j--){const [x,y]=gS(pts[j][0],pts[j][1]);if(Math.hypot(x-px,y-py)<=11)return {i,j}}}return null}
+function gCurveHit(px,py){for(let i=SP.gobjs.length-1;i>=0;i--){const o=SP.gobjs[i];if(o.t==='pt')continue;const k=gCoef(o);if(!k)continue;if(k.vert){const [x]=gS(k.x,0);if(Math.abs(x-px)<8)return i;continue}const f=gF(k);let best=1e9;for(let dx=-6;dx<=6;dx+=2){const [wx]=gW(px+dx,0);const [,sy]=gS(0,f(wx));best=Math.min(best,Math.abs(sy-py))}if(best<9)return i}return -1}
+function gPointer(type,e){const [px,py]=spPos(e);let [x,y]=gW(px,py);x=gSnapV(x);y=gSnapV(y);const t=SP.gtool;
+  if(type==='down'){const cv=document.getElementById('sp-cv');cv.setPointerCapture(e.pointerId);
+    if(t==='sel'){const h=gHandle(px,py);if(h){gSnapshot();SP.gsel=h.i;SP.gdrag=h;gSync()}else{const c=gCurveHit(px,py);SP.gsel=c;if(c>=0)gSync()}}
+    else if(t==='line'||t==='quad'){if(!SP.gpend){SP.gpend=[x,y];SP.gprev=[x,y]}else{const a=SP.gpend;if(a[0]===x&&a[1]===y&&t==='line')return;gSnapshot();
+        if(t==='line')SP.gobjs.push({t:'line',p:[a,[x,y]],c:SP.color,dash:SP.gstyle,sh:SP.gshade});
+        else{if(Math.abs(x-a[0])<1e-9){document.getElementById('g-msg').textContent='Pick a point to the left or right of the vertex.';SP.gundo.pop();return}SP.gobjs.push({t:'quad',p:[a,[x,y],[2*a[0]-x,y]],mir:SP.gmir,c:SP.color,dash:SP.gstyle,sh:SP.gshade})}
+        SP.gsel=SP.gobjs.length-1;SP.gpend=null;SP.gprev=null;gTool('sel');gSync()}}
+    else if(t==='pt'){gSnapshot();SP.gobjs.push({t:'pt',x,y,c:SP.color})}
+    else if(t==='erase'){const h=gHandle(px,py);const i=h?h.i:gCurveHit(px,py);if(i>=0){gSnapshot();SP.gobjs.splice(i,1);SP.gsel=-1}}
+    spDraw()}
+  else if(type==='move'){if(SP.gdrag){const o=SP.gobjs[SP.gdrag.i];if(o.t==='pt'){o.x=x;o.y=y}else{const j=SP.gdrag.j;
+      if(o.t==='quad'&&o.mir){const vx=o.p[0][0];if(j===0){const dx=x-o.p[0][0],dy=y-o.p[0][1];o.p.forEach(p=>{p[0]+=dx;p[1]+=dy})}
+        else{if(Math.abs(x-vx)<1e-9)return;const o2=j===1?2:1;o.p[j]=[x,y];o.p[o2]=[2*vx-x,y]}}
+      else o.p[j]=[x,y]}spDraw()}
+    else if(SP.gpend){SP.gprev=[x,y];spDraw()}}
+  else if(type==='up'){SP.gdrag=null}}
+/* ---- pointer events for both modes ---- */
+function spBind(){const cv=document.getElementById('sp-cv');cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();if(SP.mode==='graph'){gPointer('down',e);return}cv.setPointerCapture(e.pointerId);const [x,y]=spPos(e);
+    if(SP.tool==='pen'){SP.cur={t:'s',c:SP.color,w:SP.size*1.2+1,p:[[x,y]]}}
+    else if(SP.tool==='stamp'&&SP.stamp){const o={k:SP.stamp,x,y,s:spStampSize(),c:SP.color};if(SP.stamp==='arr'){o.r=SP.arr.r;o.cn=SP.arr.c}SP.objs.push(o);SP.redo=[];spDraw()}
+    else if(SP.tool==='erase'){SP.erasing=true;const i=spHit(x,y);if(i>=0){SP.objs.splice(i,1);SP.sel=-1;spDraw()}}
+    else if(SP.tool==='move'){const so=SP.objs[SP.sel];if(so){const b=spObjBox(so);if(Math.abs(x-b.x1)<=10&&Math.abs(y-b.y1)<=10){const base=so.t==='s'?null:spBox({...so,sx:1,sy:1});SP.drag={rs:true,i:SP.sel,base,orig:so.t==='s'?{p:so.p.map(q=>q.slice()),b:spStrokeBox(so)}:null};return}}
+      const i=spHit(x,y);SP.sel=i;if(i>=0){SP.drag={i,x,y};cv.style.cursor='grabbing'}spDraw()}});
+  cv.addEventListener('pointermove',e=>{if(SP.mode==='graph'){gPointer('move',e);return}const [x,y]=spPos(e);
+    if(SP.cur){SP.cur.p.push([x,y]);spDraw()}
+    else if(SP.erasing){const i=spHit(x,y);if(i>=0){SP.objs.splice(i,1);SP.sel=-1;spDraw()}}
+    else if(SP.drag&&SP.drag.rs){const o=SP.objs[SP.drag.i];if(o.t==='s'){const ob=SP.drag.orig.b,cx=(ob.x0+ob.x1)/2,cy=(ob.y0+ob.y1)/2,hw=(ob.x1-ob.x0)/2,hh=(ob.y1-ob.y0)/2;let fx=Math.max(.2,Math.abs(x-cx)/hw),fy=Math.max(.2,Math.abs(y-cy)/hh);if(e.shiftKey)fx=fy=Math.max(fx,fy);o.p=SP.drag.orig.p.map(q=>[cx+(q[0]-cx)*fx,cy+(q[1]-cy)*fy])}
+      else{const [bw,bh]=SP.drag.base;let sx=Math.max(.2,2*Math.abs(x-o.x)/bw),sy=Math.max(.2,2*Math.abs(y-o.y)/bh);if(e.shiftKey||o.k.startsWith('t:')){sx=sy=Math.max(sx,sy)}o.sx=sx;o.sy=sy}spDraw()}
+    else if(SP.drag){const o=SP.objs[SP.drag.i],dx=x-SP.drag.x,dy=y-SP.drag.y;if(o.t==='s')o.p=o.p.map(q=>[q[0]+dx,q[1]+dy]);else{o.x+=dx;o.y+=dy}SP.drag.x=x;SP.drag.y=y;spDraw()}});
+  const up=e=>{if(SP.mode==='graph'){gPointer('up',e);return}if(SP.cur){SP.objs.push(SP.cur);SP.cur=null;SP.redo=[];spDraw()}SP.erasing=false;if(SP.drag){SP.drag=null;spMark()}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  window.addEventListener('resize',()=>{if(SP.open)spResize()})}
+function spUndo(){if(SP.mode==='graph'){if(SP.gundo.length){SP.gredo.push(JSON.stringify(SP.gobjs));SP.gobjs=JSON.parse(SP.gundo.pop());SP.gsel=-1;spDraw()}return}if(SP.objs.length){SP.redo.push(SP.objs.pop());SP.sel=-1;spDraw()}}
+function spRedo(){if(SP.mode==='graph'){if(SP.gredo.length){SP.gundo.push(JSON.stringify(SP.gobjs));SP.gobjs=JSON.parse(SP.gredo.pop());SP.gsel=-1;spDraw()}return}if(SP.redo.length){SP.objs.push(SP.redo.pop());spDraw()}}
+function spClear(){if(SP.mode==='graph'){gSnapshot();SP.gobjs=[];SP.gsel=-1;SP.gpend=null;spDraw();return}SP.objs=[];SP.redo=[];SP.sel=-1;spDraw()}
+/* the graph is cleared only by the Clear button (kept between questions), the drawing follows the auto-clear setting */
 
 home();
 </script>
