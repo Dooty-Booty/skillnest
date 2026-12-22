@@ -360,6 +360,10 @@ body[data-s=crime]{--pri:#495057}
 .sp.wide{width:min(760px,55vw)}body.sp-on.sp-wide{padding-right:calc(min(760px,55vw) + 10px)}.sp-wrap{min-height:300px}
 @media(max-width:900px){.sp.wide{width:auto}body.sp-on.sp-wide{padding-right:0}}
 .sp{overflow-x:hidden}.sp-tools{flex-wrap:wrap}.sp-tools button{flex:1 1 auto;font-size:13px;padding:6px 8px;white-space:nowrap}.sp-modes{margin-left:4px}
+.calc-in{width:100%;box-sizing:border-box;border:1px solid #dfe3ee;border-radius:12px;padding:12px;font-size:20px;font-weight:600;color:#1e2a5a}
+.calc-out{min-height:30px;font-size:24px;font-weight:800;color:#4f6df5;text-align:right;padding:4px 6px}.calc-out.err{font-size:12px;color:#c92a2a;font-weight:600;text-align:left}
+.calc-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ck{height:44px;border:1px solid #dfe3ee;background:#f6f8fd;border-radius:10px;font-size:15px;font-weight:700;color:#1e2a5a;cursor:pointer}.ck:hover{background:#e8edff}.ck.num{background:#fff}.ck.op{background:#eef1ff;color:#4f6df5}.ck.eq{background:#4f6df5;color:#fff;border-color:#4f6df5}
+.calc-hist{margin-top:8px;font-size:12px;color:#5b6280;max-height:110px;overflow-y:auto}.calc-hist div{padding:4px 6px;border-bottom:1px solid #eef0f6;cursor:pointer}.calc-hist div:hover{background:#f2f5ff}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -5577,7 +5581,7 @@ if(typeof MutationObserver!=="undefined")new MutationObserver(()=>spShow()).obse
 /* ===== SCRATCHPAD part 2: graph mode (lines, parabolas, dots, dotted lines, shading), resizable shapes, arrays, wide panel ===== */
 Object.assign(SP,{mode:'draw',wide:false,sel:-1,arr:{r:3,c:4},gobjs:[],gtool:'sel',gstyle:0,gshade:0,gmir:true,gsnap:true,glab:true,gR:10,gsel:-1,gpend:null,gprev:null,gundo:[],gredo:[],gdrag:null});
 SP_SHAPES.push(['arr','Array of dots']);
-function SPHTML(){return `<div class="sp-head"><b>✏️ Scratchpad</b><span class="sp-modes"><button data-m="draw" onclick="spMode('draw')">Draw</button><button data-m="graph" onclick="spMode('graph')">Graph</button></span><span class="sp-sp"></span><button class="sp-x" onclick="spWide()" title="Make the scratchpad bigger or smaller">⤢</button><button class="sp-x" onclick="spToggle()" title="Close">✕</button></div>
+function SPHTML(){return `<div class="sp-head"><b>✏️ Scratchpad</b><span class="sp-modes"><button data-m="draw" onclick="spMode('draw')">Draw</button><button data-m="graph" onclick="spMode('graph')">Graph</button><button data-m="calc" onclick="spMode('calc')">Calc</button></span><span class="sp-sp"></span><button class="sp-x" onclick="spWide()" title="Make the scratchpad bigger or smaller">⤢</button><button class="sp-x" onclick="spToggle()" title="Close">✕</button></div>
 <div class="sp-row"><span class="sp-cols">${SP_COLORS.map(c=>`<i data-c="${c}" style="background:${c}" onclick="spColor('${c}')"></i>`).join('')}</span><input type="range" min="1" max="10" value="${SP.size}" oninput="SP.size=+this.value" title="Pen / shape size"></div>
 <div id="sp-draw"><div class="sp-tools"><button data-t="pen" onclick="spTool('pen')" title="Pen">✏️</button><button data-t="erase" onclick="spTool('erase')" title="Eraser">🧽</button><button data-t="move" onclick="spTool('move')" title="Move things. Click a shape, then drag its corner square to make it bigger or smaller">✋</button><button onclick="spUndo()" title="Undo">↶</button><button onclick="spRedo()" title="Redo">↷</button><button onclick="spClear()" title="Clear everything">🗑</button></div>
 <div class="sp-tabs"><button data-tab="num" onclick="spTab('num')">Numbers</button><button data-tab="shp" onclick="spTab('shp')">Shapes</button></div>
@@ -5708,6 +5712,44 @@ function spUndo(){if(SP.mode==='graph'){if(SP.gundo.length){SP.gredo.push(JSON.s
 function spRedo(){if(SP.mode==='graph'){if(SP.gredo.length){SP.gundo.push(JSON.stringify(SP.gobjs));SP.gobjs=JSON.parse(SP.gredo.pop());SP.gsel=-1;spDraw()}return}if(SP.redo.length){SP.objs.push(SP.redo.pop());spDraw()}}
 function spClear(){if(SP.mode==='graph'){gSnapshot();SP.gobjs=[];SP.gsel=-1;SP.gpend=null;spDraw();return}SP.objs=[];SP.redo=[];SP.sel=-1;spDraw()}
 /* the graph is cleared only by the Clear button (kept between questions), the drawing follows the auto-clear setting */
+
+/* ===== SCRATCHPAD part 3: calculator (scientific, no eval) next to the graph ===== */
+const CALC={deg:true,ans:0,hist:[]};
+function calcEval(src){let s=String(src).toLowerCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
+  const T=[];let i=0;while(i<s.length){const c=s[i];if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;if(s[j]==='e'&&/[-+0-9]/.test(s[j+1]||'')&&/[0-9]/.test(s[j+1]==='-'||s[j+1]==='+'?s[j+2]||'':s[j+1])){j+=2;while(j<s.length&&/[0-9]/.test(s[j]))j++}const t=s.slice(i,j);if((t.match(/\./g)||[]).length>1)throw 0;T.push({n:parseFloat(t)});i=j}
+    else if(/[a-z]/.test(c)){let j=i;while(j<s.length&&/[a-z]/.test(s[j]))j++;T.push({w:s.slice(i,j)});i=j}
+    else if('+-*/^()%!'.includes(c)){T.push({o:c});i++}else throw 0}
+  let p=0;const peek=()=>T[p],isO=o=>T[p]&&T[p].o===o;const FN={sin:x=>Math.sin(CALC.deg?x*Math.PI/180:x),cos:x=>Math.cos(CALC.deg?x*Math.PI/180:x),tan:x=>Math.tan(CALC.deg?x*Math.PI/180:x),asin:x=>{const r=Math.asin(x);return CALC.deg?r*180/Math.PI:r},acos:x=>{const r=Math.acos(x);return CALC.deg?r*180/Math.PI:r},atan:x=>{const r=Math.atan(x);return CALC.deg?r*180/Math.PI:r},log:Math.log10,ln:Math.log,sqrt:Math.sqrt,abs:Math.abs,cbrt:Math.cbrt};
+  const fact=n=>{if(n<0||n!==Math.floor(n)||n>170)throw 0;let r=1;for(let k=2;k<=n;k++)r*=k;return r};
+  function expr(){let v=term();while(isO('+')||isO('-')){const o=T[p++].o;const r=term();v=o==='+'?v+r:v-r}return v}
+  function startsPrimary(){const t=peek();return t&&(t.n!==undefined||t.w||t.o==='(')}
+  function term(){let v=unary();for(;;){if(isO('*')||isO('/')){const o=T[p++].o;const r=unary();v=o==='*'?v*r:v/r}else if(startsPrimary()){v*=unary()}else break}return v}
+  function unary(){if(isO('-')){p++;return -unary()}if(isO('+')){p++;return unary()}return power()}
+  function power(){let b=post();if(isO('^')){p++;const e=unary();return Math.pow(b,e)}return b}
+  function post(){let v=primary();for(;;){if(isO('%')){p++;v/=100}else if(isO('!')){p++;v=fact(v)}else break}return v}
+  function primary(){const t=T[p++];if(!t)throw 0;if(t.n!==undefined)return t.n;if(t.o==='('){const v=expr();if(!isO(')'))throw 0;p++;return v}
+    if(t.w){if(t.w==='pi')return Math.PI;if(t.w==='e')return Math.E;if(t.w==='ans')return CALC.ans;if(FN[t.w]){let a;if(isO('(')){p++;a=expr();if(!isO(')'))throw 0;p++}else a=power();return FN[t.w](a)}}throw 0}
+  const v=expr();if(p<T.length)throw 0;if(!Number.isFinite(v))throw 0;return v}
+function calcFmt(v){if(Math.abs(v)<1e-11)return '0';let t=parseFloat(v.toPrecision(12));if(Math.abs(t)>=1e15||Math.abs(t)<1e-6)return t.toExponential(6).replace(/\.?0+e/,'e');return String(t)}
+function calcPut(t){const i=document.getElementById('calc-in');const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;i.value=i.value.slice(0,a)+t+i.value.slice(b);const n=a+t.length;i.focus();i.setSelectionRange(n,n);calcLive()}
+function calcKey(k){const i=document.getElementById('calc-in');
+  switch(k){case 'C':i.value='';document.getElementById('calc-out').textContent='';break;case '⌫':{const a=i.selectionStart??i.value.length;if(a>0){i.value=i.value.slice(0,a-1)+i.value.slice(i.selectionEnd??a);i.setSelectionRange(a-1,a-1)}i.focus();break}
+    case '=':calcEq();return;case 'DEG':CALC.deg=!CALC.deg;document.getElementById('calc-deg').textContent=CALC.deg?'Deg':'Rad';break;
+    case '±':i.value=i.value?'-('+i.value+')':'-';break;case 'x²':calcPut('^2');return;case 'xʸ':calcPut('^');return;case '√':calcPut('√(');return;
+    case 'sin':case 'cos':case 'tan':case 'log':case 'ln':calcPut(k+'(');return;case 'ANS':calcPut('ans');return;default:calcPut(k);return}
+  calcLive()}
+function calcLive(){const i=document.getElementById('calc-in'),o=document.getElementById('calc-out');if(!i.value){o.textContent='';return}try{o.textContent='= '+calcFmt(calcEval(i.value));o.classList.remove('err')}catch(e){o.textContent='';}
+  const gb=document.getElementById('calc-graph');if(gb)gb.style.display=/x/i.test(i.value.replace(/exp/g,''))&&gParse(i.value)?'':'none'}
+function calcEq(){const i=document.getElementById('calc-in'),o=document.getElementById('calc-out');if(!i.value)return;try{const v=calcEval(i.value),t=calcFmt(v);CALC.ans=v;o.textContent='= '+t;o.classList.remove('err');CALC.hist.unshift([i.value,t]);CALC.hist=CALC.hist.slice(0,6);calcHist()}catch(e){o.textContent='That does not look right. Check the brackets and symbols.';o.classList.add('err')}}
+function calcHist(){const h=document.getElementById('calc-hist');if(h)h.innerHTML=CALC.hist.map(([a,b],n)=>`<div onclick="calcUse(${n})"><span>${esc(a)}</span> <b>= ${esc(b)}</b></div>`).join('')}
+function calcUse(n){const i=document.getElementById('calc-in');i.value=CALC.hist[n][0];calcLive();i.focus()}
+function calcToGraph(){const i=document.getElementById('calc-in');document.getElementById('g-eq').value=i.value;spMode('graph');gAddEq()}
+function calcBuild(){const rows=[['DEG','π','e','⌫','C'],['sin','cos','tan','(',')'],['log','ln','√','x²','xʸ'],['7','8','9','÷','%'],['4','5','6','×','!'],['1','2','3','−','ANS'],['0','.','±','+','=']];
+  return `<input id="calc-in" class="calc-in" autocomplete="off" spellcheck="false" placeholder="Type or tap: 12 × (3 + 4)" oninput="calcLive()" onkeydown="if(event.key==='Enter'){event.preventDefault();calcEq()}"><div id="calc-out" class="calc-out"></div><button id="calc-graph" class="btn" style="display:none;margin:0 0 6px" onclick="calcToGraph()">📈 Graph this on the graph paper</button>
+<div class="calc-pad">${rows.map(r=>r.map(k=>`<button class="ck ${/^[0-9.]$/.test(k)?'num':k==='='?'eq':/^[÷×−+]$/.test(k)?'op':''}" ${k==='DEG'?'id="calc-deg"':''} onclick="calcKey('${k==='DEG'?'DEG':k}')">${k==='DEG'?(CALC.deg?'Deg':'Rad'):k}</button>`).join('')).join('')}</div><div class="calc-hist" id="calc-hist"></div>`}
+function spMode(m,quiet){SP.mode=m;const $=id=>document.getElementById(id);let c=$('sp-calc');if(!c){c=document.createElement('div');c.id='sp-calc';c.innerHTML=calcBuild();$('sp-graph').after(c)}
+  $('sp-draw').style.display=m==='draw'?'':'none';$('sp-graph').style.display=m==='graph'?'':'none';c.style.display=m==='calc'?'':'none';$('sp-foot').style.display=m==='draw'?'':'none';document.querySelector('#sp .sp-wrap').style.display=m==='calc'?'none':'';
+  document.querySelectorAll('#sp .sp-modes button').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));if(!quiet){spResize();if(m==='calc')setTimeout(()=>{const i=$('calc-in');if(i)i.focus()},50)}}
 
 home();
 </script>
