@@ -364,6 +364,11 @@ body[data-s=crime]{--pri:#495057}
 .calc-out{min-height:30px;font-size:24px;font-weight:800;color:#4f6df5;text-align:right;padding:4px 6px}.calc-out.err{font-size:12px;color:#c92a2a;font-weight:600;text-align:left}
 .calc-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ck{height:44px;border:1px solid #dfe3ee;background:#f6f8fd;border-radius:10px;font-size:15px;font-weight:700;color:#1e2a5a;cursor:pointer}.ck:hover{background:#e8edff}.ck.num{background:#fff}.ck.op{background:#eef1ff;color:#4f6df5}.ck.eq{background:#4f6df5;color:#fff;border-color:#4f6df5}
 .calc-hist{margin-top:8px;font-size:12px;color:#5b6280;max-height:110px;overflow-y:auto}.calc-hist div{padding:4px 6px;border-bottom:1px solid #eef0f6;cursor:pointer}.calc-hist div:hover{background:#f2f5ff}
+.g-info{font-size:12.5px;color:#2a3150;border:1px solid #e3e6ee;border-radius:12px;padding:10px;background:#fafbff}.gi-chk{display:flex;gap:6px;align-items:center;font-size:12px;color:#5b6280;margin-bottom:6px}
+.gi-title{font-size:17px;font-weight:800;margin-bottom:6px}.gi-t{width:100%;border-collapse:collapse}.gi-t td{padding:4px 6px;border-top:1px solid #eceff7;vertical-align:top}.gi-t td:first-child{width:36%;font-weight:700;color:#444b6a}
+.g-info i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:6px}.gi-hint,.gi-ineq,.gi-cross{margin-top:6px;color:#5b6280}.gi-ineq{font-weight:700;color:#1e2a5a}.gi-cross{font-weight:700;color:#5f3dc4}
+.gi-det{margin-top:6px}.gi-tab{border-collapse:collapse;margin-top:4px}.gi-tab td{border:1px solid #e3e6ee;padding:3px 8px;text-align:center}.gi-tab tr:first-child td{background:#eef1ff;font-weight:700}
+.sp-wrap{min-height:400px!important}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .lcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.12s}
 .lcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(40,60,120,.14)}
@@ -5635,7 +5640,7 @@ function gCoef(o){if(o.t==='line'){const [a,b]=o.p;const dx=b[0]-a[0];if(Math.ab
   const [p,q,r]=o.p;const x1=p[0],y1=p[1],x2=q[0],y2=q[1],x3=r[0],y3=r[1];const d12=x1-x2,d13=x1-x3,d23=x2-x3;if(Math.abs(d12)<1e-9||Math.abs(d13)<1e-9||Math.abs(d23)<1e-9)return null;
   const a=y1/(d12*d13)+y2/(-d12*d23)+y3/(d13*d23),b=-y1*(x2+x3)/(d12*d13)+y2*(x1+x3)/(d12*d23)-y3*(x1+x2)/(d13*d23),c=y1*x2*x3/(d12*d13)-y2*x1*x3/(d12*d23)+y3*x1*x2/(d13*d23);return {a,b,c}}
 function gNum(v){const r=Math.round(v*100)/100;return String(r)}
-function gEqText(o){const k=gCoef(o);if(!k)return '';if(k.vert)return 'x = '+gNum(k.x);const t=[];if(Math.abs(k.a)>1e-6)t.push((Math.abs(k.a-1)<1e-6?'':Math.abs(k.a+1)<1e-6?'−':gNum(k.a))+'x²');if(Math.abs(k.b)>1e-6)t.push((t.length?(k.b<0?' − ':' + '):(k.b<0?'−':''))+(Math.abs(Math.abs(k.b)-1)<1e-6?'':gNum(Math.abs(k.b)))+'x');if(Math.abs(k.c)>1e-6||!t.length)t.push((t.length?(k.c<0?' − ':' + '):(k.c<0?'−':''))+gNum(Math.abs(k.c)));return 'y = '+t.join('')}
+function gEqText(o){const k=gCoef(o);if(!k)return '';if(k.vert)return 'x = '+gNum(k.x);const t=[];if(Math.abs(k.a)>1e-6)t.push((Math.abs(k.a-1)<1e-6?'':Math.abs(k.a+1)<1e-6?'−':gNum(k.a))+'x²');if(Math.abs(k.b)>1e-6)t.push((t.length?(k.b<0?' − ':' + '):(k.b<0?'−':''))+(Math.abs(Math.abs(k.b)-1)<1e-6?'':gNum(Math.abs(k.b)))+'x');if(Math.abs(k.c)>1e-6||!t.length)t.push((t.length?(k.c<0?' − ':' + '):(k.c<0?'−':''))+gNum(Math.abs(k.c)));return ('y = '+t.join('')).replace(/-/g,'−')}
 function gF(k){return x=>k.a*x*x+k.b*x+k.c}
 function gSnapshot(){SP.gundo.push(JSON.stringify(SP.gobjs));if(SP.gundo.length>60)SP.gundo.shift();SP.gredo=[]}
 function gDraw(g){const {W,H,sc}=gDim();g.fillStyle='#fff';g.fillRect(0,0,W,H);const R=SP.gR,step=R>20?5:R>10?2:1;
@@ -5750,6 +5755,73 @@ function calcBuild(){const rows=[['DEG','π','e','⌫','C'],['sin','cos','tan','
 function spMode(m,quiet){SP.mode=m;const $=id=>document.getElementById(id);let c=$('sp-calc');if(!c){c=document.createElement('div');c.id='sp-calc';c.innerHTML=calcBuild();$('sp-graph').after(c)}
   $('sp-draw').style.display=m==='draw'?'':'none';$('sp-graph').style.display=m==='graph'?'':'none';c.style.display=m==='calc'?'':'none';$('sp-foot').style.display=m==='draw'?'':'none';document.querySelector('#sp .sp-wrap').style.display=m==='calc'?'none':'';
   document.querySelectorAll('#sp .sp-modes button').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));if(!quiet){spResize();if(m==='calc')setTimeout(()=>{const i=$('calc-in');if(i)i.focus()},50)}}
+
+/* ===== SCRATCHPAD part 4: graph analysis (vertex, intercepts, slope, forms, domain/range, intersections, table) ===== */
+const GC={vertex:'#f08c00',yint:'#2f9e44',xint:'#e03131',cross:'#7950f2'};
+SP.gkey=true;
+function gFrac(v){if(Math.abs(v-Math.round(v))<1e-9)return null;for(let d=2;d<=12;d++){const n=Math.round(v*d);if(Math.abs(v-n/d)<1e-9)return (n<0?'−':'')+Math.abs(n)+'/'+d}return null}
+function gN(v){const r=Math.round(v*100)/100;return (Object.is(r,-0)?0:r).toString().replace('-','−')}
+function gFmt(v){const f=gFrac(v);return f?`${f} (${gN(v)})`:gN(v)}
+function gCo(a){return Math.abs(a-1)<1e-9?'':Math.abs(a+1)<1e-9?'−':gFmt(a)}
+function gSgn(v){return v<0?'− ':'+ '}
+function gFac(r){return Math.abs(r)<1e-9?'x':'(x '+gSgn(-r)+gFmt(Math.abs(r))+')'}
+function gPt(x,y){return '('+gN(x)+', '+gN(y)+')'}
+function gPtF(x,y){return '('+gFmt(x)+', '+gFmt(y)+')'}
+function gKinds(o){/* returns {info:[[label,html,color]], pts:[{x,y,kind,label}], extra:{}} */
+  const k=gCoef(o);const info=[],pts=[];if(!k)return {info:[['Note','These three points do not make a curve. Move one so they are not in a line up and down.','#c92a2a']],pts,k:null};
+  const E=1e-9;
+  if(k.vert){info.push(['Type','Vertical line: x = '+gFmt(k.x),'']);info.push(['Slope','undefined (the line goes straight up and down)','']);info.push(['x-intercept',gPtF(k.x,0),GC.xint]);info.push(['y-intercept','none (it never crosses the y-axis)',GC.yint]);pts.push({x:k.x,y:0,kind:'xint',label:'x-int'});info.push(['Domain / range','x = '+gFmt(k.x)+'; all y','']);return {info,pts,k}}
+  if(Math.abs(k.a)<E){const m=k.b,b=k.c;
+    info.push(['Type','Linear equation (a straight line)','']);info.push(['Equation',gEqText(o)+'  (slope-intercept form, y = mx + b)','']);
+    info.push(['Slope (m)',gFmt(m)+(Math.abs(m)<E?' (flat, horizontal line)':m>0?' (rises left to right)':' (falls left to right)'),'']);
+    if(Math.abs(m)>E){const fr=gFrac(Math.abs(m));info.push(['Rise over run',(m>0?'up ':'down ')+(fr?fr.split('/')[0]+' for every '+fr.split('/')[1]:gN(Math.abs(m))+' for every 1')+' to the right','']);}
+    info.push(['y-intercept',gPtF(0,b)+'  (where it crosses the y-axis)',GC.yint]);pts.push({x:0,y:b,kind:'yint',label:'y-int'});
+    if(Math.abs(m)>E){const xi=-b/m;info.push(['x-intercept',gPtF(xi,0)+'  (where it crosses the x-axis)',GC.xint]);pts.push({x:xi,y:0,kind:'xint',label:'x-int'})}else info.push(['x-intercept',Math.abs(b)<E?'every point (it lies on the x-axis)':'none (the line never crosses the x-axis)',GC.xint]);
+    let dd=0;for(let d=1;d<=12;d++){if(Math.abs(m*d-Math.round(m*d))<1e-9&&Math.abs(b*d-Math.round(b*d))<1e-9){dd=d;break}}
+    if(dd){let A=-Math.round(m*dd),B=dd,C=Math.round(b*dd);if(A<0||(A===0&&B<0)){A=-A;B=-B;C=-C}const term=(v,s)=>v===0?'':(Math.abs(v)===1?(v<0?'−':''):(v<0?'−':'')+Math.abs(v))+s;let st=term(A,'x');st+=B===0?'':(st?(B<0?' − ':' + '):(B<0?'−':''))+(Math.abs(B)===1?'':Math.abs(B))+'y';info.push(['Standard form',st+' = '+String(C).replace('-','−'),''])}
+    info.push(['Domain / range',Math.abs(m)<E?'all x; y = '+gFmt(b):'all real numbers; all real numbers','']);return {info,pts,k}}
+  const {a,b,c}=k,h=-b/(2*a),kk=a*h*h+b*h+c,disc=b*b-4*a*c;
+  info.push(['Type','Quadratic equation (a parabola)','']);
+  info.push(['Standard form',gEqText(o)+'  (y = ax² + bx + c)','']);
+  info.push(['Vertex form','y = '+gCo(a)+(Math.abs(h)<E?'x²':'(x '+gSgn(-h)+gFmt(Math.abs(h))+')²')+(Math.abs(kk)<E?'':' '+gSgn(kk)+gFmt(Math.abs(kk)))+'  (y = a(x − h)² + k)','']);
+  info.push(['Opens',a>0?'upward (a is positive), so the vertex is the lowest point':'downward (a is negative), so the vertex is the highest point','']);
+  info.push([a>0?'Vertex (minimum)':'Vertex (maximum)',gPtF(h,kk),GC.vertex]);pts.push({x:h,y:kk,kind:'vertex',label:'vertex'});
+  info.push(['Axis of symmetry','x = '+gFmt(h),'']);
+  info.push(['y-intercept',gPtF(0,c),GC.yint]);pts.push({x:0,y:c,kind:'yint',label:'y-int'});
+  if(disc>E){const s=Math.sqrt(disc),r1=(-b-s)/(2*a),r2=(-b+s)/(2*a),lo=Math.min(r1,r2),hi=Math.max(r1,r2);info.push(['x-intercepts (roots)',gPtF(lo,0)+' and '+gPtF(hi,0),GC.xint]);pts.push({x:lo,y:0,kind:'xint',label:'x-int'},{x:hi,y:0,kind:'xint',label:'x-int'});info.push(['Factored form','y = '+gCo(a)+(Math.abs(lo-hi)<E?gFac(lo)+'²':gFac(lo)+gFac(hi)),'']);}
+  else if(Math.abs(disc)<=E){info.push(['x-intercept',gPtF(h,0)+'  (one root, the vertex touches the x-axis)',GC.xint]);pts.push({x:h,y:0,kind:'xint',label:'x-int'})}
+  else info.push(['x-intercepts','none (the parabola never crosses the x-axis)',GC.xint]);
+  info.push(['Discriminant (b² − 4ac)',gFmt(disc)+(disc>E?'  → two real roots':Math.abs(disc)<=E?'  → one real root':'  → no real roots'),'']);
+  info.push(['Domain / range','all real numbers; y '+(a>0?'≥ ':'≤ ')+gFmt(kk),'']);
+  info.push(['Width',Math.abs(a)>1?'narrower than y = x² (|a| > 1)':Math.abs(a)<1?'wider than y = x² (|a| < 1)':'same width as y = x²','']);
+  return {info,pts,k}}
+function gInequality(o){if(!o.sh||o.t==='pt')return '';const k=gCoef(o);if(!k)return '';const strict=o.dash;if(k.vert)return 'Shaded: x '+(o.sh>0?(strict?'> ':'≥ '):(strict?'< ':'≤ '))+gFmt(k.x);const e=gEqText(o).replace(/^y = /,'');return 'Shaded: y '+(o.sh>0?(strict?'> ':'≥ '):(strict?'< ':'≤ '))+e+(strict?'  (dotted line: the line itself is not included)':'  (solid line: the line itself is included)')}
+function gCrossings(){const L=SP.gobjs.filter(o=>o.t!=='pt').map(o=>({o,k:gCoef(o)})).filter(x=>x.k);const out=[];const E=1e-9;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i].k,B=L[j].k;
+    if(A.vert&&B.vert)continue;
+    if(A.vert||B.vert){const V=A.vert?A:B,F=A.vert?B:A;out.push({x:V.x,y:F.a*V.x*V.x+F.b*V.x+F.c});continue}
+    const a=A.a-B.a,b=A.b-B.b,c=A.c-B.c;
+    if(Math.abs(a)<E){if(Math.abs(b)<E)continue;const x=-c/b;out.push({x,y:A.a*x*x+A.b*x+A.c})}
+    else{const d=b*b-4*a*c;if(d<-E)continue;const s=Math.sqrt(Math.max(0,d));const xs=d<=E?[-b/(2*a)]:[(-b-s)/(2*a),(-b+s)/(2*a)];xs.forEach(x=>out.push({x,y:A.a*x*x+A.b*x+A.c}))}}
+  return out}
+const _gDraw0=gDraw;
+gDraw=function(g){_gDraw0(g);if(SP.gkey){const o=SP.gobjs[SP.gsel];const marks=[];if(o&&o.t!=='pt'){const F=gKinds(o);F.pts.forEach(p=>marks.push({...p,col:GC[p.kind]}))}gCrossings().forEach(p=>marks.push({...p,kind:'cross',label:'cross',col:GC.cross}));
+    const {W,H}=gDim();const used=[];for(const m of marks){const [x,y]=gS(m.x,m.y);if(x<-10||y<-10||x>W+10||y>H+10)continue;g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle=m.col;g.strokeStyle='#fff';g.lineWidth=2;g.fillRect(-5,-5,10,10);g.strokeRect(-5,-5,10,10);g.restore();
+      let tx=x+9,ty=y-9;g.font='700 11px system-ui';const t=m.label+' '+gPt(m.x,m.y);const w=g.measureText(t).width;if(tx+w>W-4)tx=x-w-9;let tries=0;while(used.some(u=>Math.abs(u[0]-tx)<w&&Math.abs(u[1]-ty)<13)&&tries++<6)ty+=14;used.push([tx,ty,w]);
+      g.fillStyle='rgba(255,255,255,.88)';g.fillRect(tx-2,ty-10,w+4,14);g.fillStyle=m.col;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,tx,ty+1)}}
+  gInfoUpdate()};
+function gInfoEl(){let e=document.getElementById('g-info');if(!e){e=document.createElement('div');e.id='g-info';e.className='g-info';const w=document.querySelector('#sp .sp-wrap');w.after(e)}return e}
+let _gInfoKey='';
+function gInfoUpdate(){const e=gInfoEl();if(SP.mode!=='graph'){e.style.display='none';return}e.style.display='';const o=SP.gobjs[SP.gsel];const key=JSON.stringify([o,SP.gobjs.length,SP.gkey,SP.gtab,SP.gobjs.map(x=>x.p||[x.x,x.y]),SP.gobjs.map(x=>x.sh+':'+x.dash)]);if(key===_gInfoKey)return;_gInfoKey=key;
+  const cross=gCrossings();let h=`<label class="gi-chk"><input type="checkbox" ${SP.gkey?'checked':''} onchange="SP.gkey=this.checked;spDraw()"> Mark the key points on the graph</label>`;
+  if(!o||o.t==='pt'){h+=SP.gobjs.length?`<div class="gi-hint">${o&&o.t==='pt'?'Dot at '+gPtF(o.x,o.y)+'. ':''}Click a line or curve to see its slope, intercepts, vertex and more.</div>`:'<div class="gi-hint">Draw a line or a parabola (or type an equation) and its slope, vertex, intercepts and everything else will show here.</div>'}
+  else{const F=gKinds(o);h+=`<div class="gi-title" style="color:${o.c}">${esc(gEqText(o))}</div><table class="gi-t">${F.info.map(([l,v,c])=>`<tr><td>${c?`<i style="background:${c}"></i>`:''}${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+    const ineq=gInequality(o);if(ineq)h+=`<div class="gi-ineq">${esc(ineq)}</div>`;
+    if(F.k&&!F.k.vert){const f=gF(F.k);const xs=[-3,-2,-1,0,1,2,3];h+=`<details class="gi-det"><summary>Table of values</summary><table class="gi-tab"><tr><td>x</td>${xs.map(x=>`<td>${gN(x)}</td>`).join('')}</tr><tr><td>y</td>${xs.map(x=>`<td>${gN(f(x))}</td>`).join('')}</tr></table></details>`}}
+  if(cross.length)h+=`<div class="gi-cross"><i style="background:${GC.cross}"></i>The graphs cross at: ${cross.map(p=>gPtF(p.x,p.y)).map(esc).join(' and ')}</div>`;
+  else if(SP.gobjs.filter(x=>x.t!=='pt').length>1)h+=`<div class="gi-hint"><i style="background:${GC.cross}"></i>These graphs do not cross.</div>`;
+  e.innerHTML=h}
+const _spMode4=spMode;spMode=function(m,q){_spMode4(m,q);if(m==='graph'){_gInfoKey='';spDraw()}else gInfoUpdate()};
 
 home();
 </script>
